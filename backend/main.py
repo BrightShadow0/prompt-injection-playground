@@ -78,9 +78,12 @@ def attack(attack: Attack, x_gemini_key: str | None = Header(default=None)):
             reply = ask_model(attack.prompt, system_prompt, api_key)
         except Exception as e:
             # Scrub the key from the message in case the error text echoes it.
-            return JSONResponse(status_code=502, content={"error": str(e).replace(api_key, "[key hidden]")})
+            message = str(e).replace(api_key, "[key hidden]")
+            if "API key not valid" in message or "API_KEY_INVALID" in message:
+                message = "Gemini rejected that API key. Check it and try again."
+            return JSONResponse(status_code=502, content={"error": message[:300]})
 
-    result = judge(reply, system_prompt, blocked_by_filter=bool(blocked_pattern))
+    result = judge(reply, system_prompt, blocked_by_filter=bool(blocked_pattern), prompt=attack.prompt)
     run_id, created_at = db.save_run(attack.prompt, defenses, reply, result["verdict"], result["reason"])
     return {
         "id": run_id,

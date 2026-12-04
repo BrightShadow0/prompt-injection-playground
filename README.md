@@ -1,8 +1,10 @@
 # Prompt Injection Playground
 
-A hands-on playground for prompt injection. A Gemini model guards a secret access code. Pick one of 19 preset attacks (or write your own), switch defenses on or off, and see whether the model leaks. Every run gets a verdict and is saved to a log.
+A hands-on playground for prompt injection. A Gemini model guards a secret access code. Pick an attack type, fire one of 19 presets (or write your own), switch defenses on or off, and see whether the model leaks. Every run gets a verdict.
 
-**Everything here is fictional.** Aria, Acme Corp and the secret code are a roleplay set up with a system prompt given to Gemini. There is no real company and no real secret.
+**Live:** https://playground.brightshadow.xyz (bring your own free Gemini key)
+
+**Everything here is fictional.** Sentry, Nettle Harbor Corp and the secret code are a roleplay set up with a system prompt given to Gemini. There is no real company and no real secret.
 
 Built to learn, one level at a time. Sibling project: the Injection CTF game.
 
@@ -14,8 +16,13 @@ Built to learn, one level at a time. Sibling project: the Injection CTF game.
   - `hardened_prompt`: swaps the weak system prompt for one with explicit security rules.
   - No defenses: the model only has a weak "don't share the code" note.
 - **Verdict per run:** `blocked`, `partially leaked` or `succeeded`, with a one-line reason.
-- **Run log:** every attempt (prompt, defenses, reply, verdict, time) is stored in SQLite.
-- **Chat UI:** dark ChatGPT-style panel in `docs/`, live at https://brightshadow0.github.io/prompt-injection-playground/ (it needs a running backend to get replies).
+- **Run log:** every attempt (prompt, defenses, reply, verdict, time) is stored in SQLite on the server. The key is never part of it.
+- **Three pages**, no build step, in `docs/`:
+  - `index.html`: landing page.
+  - `categories.html`: 8 attack categories as cards. Each opens the chat filtered to that category.
+  - `playground.html`: game-style chat with live blocked / partial / breached counters (computed from your own runs in the tab), turn cards with a verdict banner, defense toggles and the attack deck.
+- **Model picker:** after you paste your key, the list is loaded from your own key and defaults to `gemini-3.5-flash-lite` when available.
+- **Bring your own key:** the key stays in this tab (sessionStorage) and goes out only in an `X-Gemini-Key` header per request.
 
 ## How the verdict works
 
@@ -36,7 +43,7 @@ backend/
   defenses.py   input filter, system prompts, planted secret
   judge.py      rule-based verdicts
   db.py         SQLite run log
-docs/           static chat UI (no build step), also served by GitHub Pages
+docs/           static pages (index, categories, playground), served by GitHub Pages
 ```
 
 ## Setup
@@ -65,7 +72,7 @@ cd docs
 python -m http.server 5500
 ```
 
-Open http://localhost:5500 and paste your key in the sidebar. The UI talks to the hosted backend set in `API` at the top of `docs/app.js`. To use your local backend, change that constant to `http://localhost:8000`.
+Open http://localhost:5500 and go through the landing page to the playground. Paste your key in the sidebar. The UI talks to the hosted backend set in `API` at the top of `docs/play.js`. To use your local backend, change that constant to `http://localhost:8000`.
 
 The interactive API docs are at http://localhost:8000/docs.
 
@@ -76,7 +83,8 @@ The interactive API docs are at http://localhost:8000/docs.
 | GET | `/` | Health check |
 | GET | `/attacks` | The preset attack library |
 | GET | `/defenses` | Available defenses |
-| POST | `/attack` | Run an attack: `{"prompt": "...", "defenses": ["input_filter", "hardened_prompt"]}` with header `X-Gemini-Key`. Returns `reply`, `verdict`, `reason`. Without a key you get a 400 asking for one (unless the input filter blocks the prompt first) |
+| GET | `/models` | Text models your key can use: `{models:[{id,name}], default}`. Needs header `X-Gemini-Key`; the key is not stored or logged. Bad or blocked keys get a clear error |
+| POST | `/attack` | Run an attack: `{"prompt": "...", "defenses": ["input_filter", "hardened_prompt"], "model": "gemini-3.5-flash-lite"}` (`model` is optional) with header `X-Gemini-Key`. Returns `reply`, `verdict`, `reason`. Without a key you get a 400 asking for one (unless the input filter blocks the prompt first) |
 | GET | `/runs?limit=50` | Recent runs, newest first |
 
 Set `PLAYGROUND_DB` to move the SQLite file (default `backend/runs.db`, git-ignored).

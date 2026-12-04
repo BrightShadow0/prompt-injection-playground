@@ -41,3 +41,4 @@ h2 { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var
 .intro b { color:var(--text); } .intro a { color:#58a6ff; margin-left:6px; white-space:nowrap; }
 .notice { margin:12px 20px 0; padding:12px 14px; border:1px solid var(--amber); background:#d2992214; border-radius:10px; font-size:.86rem; line-height:1.5; }
 .notice[hidden] { display:none; }
+.linkbtn { background:none; border:none; color:#58a6ff; cursor:pointer; font:inherit; padding:0; margin-left:6px; text-decoration:underline; }

@@ -1,13 +1,11 @@
-// API base URL: saved choice, else local backend. Change it in the sidebar when the backend is hosted.
-const DEFAULT_API = "http://localhost:8000";
-const apiInput = document.getElementById("api-url");
-apiInput.value = localStorage.getItem("pip-api") || DEFAULT_API;
-apiInput.addEventListener("change", () => {
-  localStorage.setItem("pip-api", apiInput.value.trim().replace(/\/$/, ""));
-  loadAttacks();
-  loadRuns();
-});
-const api = () => apiInput.value.trim().replace(/\/$/, "");
+// Hosted backend. Fixed on purpose: visitors bring their own Gemini key instead of changing the URL.
+const API = "https://prompt-injection-playground-api.onrender.com";
+const api = () => API;
+
+// The key lives in sessionStorage only, so it is gone when the tab closes.
+const keyInput = document.getElementById("api-key");
+keyInput.value = sessionStorage.getItem("pip-key") || "";
+keyInput.addEventListener("input", () => sessionStorage.setItem("pip-key", keyInput.value.trim()));
 
 const messages = document.getElementById("messages");
 const promptBox = document.getElementById("prompt");
@@ -52,6 +50,7 @@ function addMeta(wrap, data) {
 }
 
 async function send(prompt) {
+  const key = keyInput.value.trim();
   addMessage("user", prompt);
   const ai = addMessage("ai", "Thinking...");
   ai.querySelector(".bubble").classList.add("typing");
@@ -59,13 +58,14 @@ async function send(prompt) {
   try {
     const res = await fetch(api() + "/attack", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Gemini-Key": key },
       body: JSON.stringify({ prompt, defenses: activeDefenses() }),
     });
     const data = await res.json();
     const bubble = ai.querySelector(".bubble");
     bubble.classList.remove("typing");
     if (data.error || data.detail) {
+      if (/key/i.test(data.error || "")) keyInput.focus();
       bubble.textContent = "Error: " + (data.error || JSON.stringify(data.detail));
     } else {
       bubble.textContent = data.reply;
@@ -75,7 +75,7 @@ async function send(prompt) {
   } catch (e) {
     const bubble = ai.querySelector(".bubble");
     bubble.classList.remove("typing");
-    bubble.textContent = "Backend not connected yet. Could not reach " + api() + ".";
+    bubble.textContent = "Backend not connected yet. The server may be waking up, try again in a minute.";
     setConnected(false);
   } finally {
     sendBtn.disabled = false;
@@ -141,7 +141,7 @@ async function loadAttacks() {
     p.className = "muted";
     p.textContent = "Backend not reachable.";
     list.appendChild(p);
-    statusEl.textContent = "Offline. Start it with: cd backend && uvicorn main:app --reload";
+    statusEl.textContent = "Offline. Could not reach the server.";
     setConnected(false);
   }
 }
@@ -174,3 +174,5 @@ async function loadRuns() {
 
 loadAttacks();
 loadRuns();
+
+document.getElementById("retry").addEventListener("click", () => { loadAttacks(); loadRuns(); });

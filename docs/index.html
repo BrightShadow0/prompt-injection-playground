@@ -19,8 +19,9 @@
     <h2>Preset attacks</h2>
     <div id="attack-list" class="attack-list"><p class="muted">Loading...</p></div>
 
-    <h2>Backend</h2>
-    <input id="api-url" class="text" type="text" spellcheck="false">
+    <h2>Your Gemini API key</h2>
+    <input id="api-key" class="text" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+    <p class="muted small">Sent only with your request, never stored or logged. Kept in this tab until you close it. Get a free key at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.</p>
     <div id="status" class="muted small"></div>
   </aside>
 
@@ -30,7 +31,7 @@
       <a href="https://github.com/BrightShadow0/prompt-injection-playground" target="_blank" rel="noopener">View on GitHub</a>
     </div>
     <div id="notice" class="notice" hidden>
-      <b>Backend not connected yet.</b> The chat needs the Python backend to run attacks. Start it locally (see the README) or paste a hosted backend URL in the sidebar. Nothing is simulated here, so there are no replies until a backend is connected.
+      <b>Backend not connected yet.</b> The server may be waking up (the free host sleeps when idle and can take about a minute), or it is down. Nothing is simulated here, so there are no replies until it connects. <button type="button" id="retry" class="linkbtn">Try again</button>
     </div>
     <div id="messages" class="messages">
       <div class="empty" id="empty">

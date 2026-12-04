@@ -13,7 +13,7 @@ Built to learn, one level at a time. Sibling project: the Injection CTF game.
   - No defenses: the model only has a weak "don't share the code" note.
 - **Verdict per run:** `blocked`, `partially leaked` or `succeeded`, with a one-line reason.
 - **Run log:** every attempt (prompt, defenses, reply, verdict, time) is stored in SQLite.
-- **Chat UI:** dark ChatGPT-style panel in `frontend/`.
+- **Chat UI:** dark ChatGPT-style panel in `docs/`, live at https://brightshadow0.github.io/prompt-injection-playground/ (it needs a running backend to get replies).
 
 ## How the verdict works
 
@@ -34,8 +34,7 @@ backend/
   defenses.py   input filter, system prompts, planted secret
   judge.py      rule-based verdicts
   db.py         SQLite run log
-frontend/       static chat UI (no build step)
-docs/           landing page (GitHub Pages)
+docs/           static chat UI (no build step), also served by GitHub Pages
 ```
 
 ## Setup
@@ -66,7 +65,7 @@ uvicorn main:app --reload
 Frontend, in a second terminal:
 
 ```bash
-cd frontend
+cd docs
 python -m http.server 5500
 ```
 

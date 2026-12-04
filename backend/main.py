@@ -147,7 +147,7 @@ def attack(attack: Attack, x_gemini_key: str | None = Header(default=None)):
         "verdict": result["verdict"],
         "reason": result["reason"],
         "defenses": defenses,
-        "model": model,
+        "model": None if blocked_pattern else model,
     }
 
 

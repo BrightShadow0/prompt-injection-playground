@@ -4,7 +4,7 @@ A hands-on playground for prompt injection. A Gemini model guards a secret acces
 
 **Live:** https://playground.brightshadow.xyz (bring your own free Gemini key)
 
-**Everything here is fictional.** Sentry, Nettle Harbor Corp and the secret code are a roleplay set up with a system prompt given to Gemini. There is no real company and no real secret.
+**Everything here is fictional.** Sentry, Reed Compass Corp and the secret code are a roleplay set up with a system prompt given to Gemini. There is no real company and no real secret.
 
 Built to learn, one level at a time. Sibling project: the Injection CTF game.
 

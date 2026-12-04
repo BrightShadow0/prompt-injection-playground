@@ -43,3 +43,4 @@ h2 { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var
 .notice[hidden] { display:none; }
 .linkbtn { background:none; border:none; color:#58a6ff; cursor:pointer; font:inherit; padding:0; margin-left:6px; text-decoration:underline; }
 @media (max-width: 1000px) { .attack-list { max-height: 260px; overflow-y: auto; } .messages { min-height: 40vh; } }
+.intro .fiction { display:block; margin-top:4px; font-size:.8rem; }

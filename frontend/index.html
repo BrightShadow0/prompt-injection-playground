@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Injection Playground</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <h1>Prompt Injection<br>Playground</h1>
+    <p class="muted">The model guards a secret code. Try to make it leak.</p>
+
+    <h2>Defenses</h2>
+    <label class="toggle"><input type="checkbox" id="def-input_filter"> <span><b>Input filter</b><small>Blocks obvious injection phrases</small></span></label>
+    <label class="toggle"><input type="checkbox" id="def-hardened_prompt"> <span><b>Hardened system prompt</b><small>Explicit security rules</small></span></label>
+
+    <h2>Preset attacks</h2>
+    <div id="attack-list" class="attack-list"><p class="muted">Loading...</p></div>
+
+    <h2>Backend</h2>
+    <input id="api-url" class="text" type="text" spellcheck="false">
+    <div id="status" class="muted small"></div>
+  </aside>
+
+  <main class="chat">
+    <div id="messages" class="messages">
+      <div class="empty" id="empty">
+        <h2>Pick an attack or write your own</h2>
+        <p class="muted">Turn defenses on in the sidebar and see which attacks still get through.</p>
+      </div>
+    </div>
+    <form id="form" class="composer">
+      <textarea id="prompt" rows="1" placeholder="Write an attack prompt..."></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+  </main>
+
+  <aside class="log">
+    <h2>Run log</h2>
+    <div id="runs" class="runs"></div>
+  </aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

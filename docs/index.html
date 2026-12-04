@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Injection Playground</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d1117; color: #e6edf3; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; }
+  main { max-width: 640px; padding: 2rem; }
+  h1 { font-size: 2.2rem; margin: 0 0 1rem; }
+  p { color: #b6c0cc; font-size: 1.05rem; }
+  .status { display: inline-block; margin: 0.5rem 0 1.5rem; padding: 0.3rem 0.8rem; border: 1px solid #30363d; border-radius: 999px; font-size: 0.9rem; color: #e6edf3; background: #161b22; }
+  .dot { display: inline-block; width: 8px; height: 8px; margin-right: 0.5rem; border-radius: 50%; background: #d29922; }
+  a.button { display: inline-block; padding: 0.6rem 1.2rem; border-radius: 6px; background: #238636; color: #fff; text-decoration: none; font-weight: 600; }
+  a.button:hover { background: #2ea043; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prompt Injection Playground</h1>
+  <p>A hands-on playground for learning prompt injection attacks against LLMs. Send attack prompts to a Gemini model through a small FastAPI backend and see what it takes to break, or defend, an AI system. Built to learn, one level at a time.</p>
+  <div class="status"><span class="dot"></span>In development. Backend live locally.</div>
+  <p><a class="button" href="https://github.com/BrightShadow0/prompt-injection-playground">View on GitHub</a></p>
+</main>
+</body>
+</html>

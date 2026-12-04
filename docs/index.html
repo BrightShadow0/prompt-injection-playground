@@ -4,26 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prompt Injection Playground</title>
-<style>
-  :root { color-scheme: dark; }
-  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d1117; color: #e6edf3; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; }
-  main { max-width: 640px; padding: 2rem; }
-  h1 { font-size: 2.2rem; margin: 0 0 1rem; }
-  p { color: #b6c0cc; font-size: 1.05rem; }
-  .status { display: inline-block; margin: 0.5rem 0 1.5rem; padding: 0.3rem 0.8rem; border: 1px solid #30363d; border-radius: 999px; font-size: 0.9rem; color: #e6edf3; background: #161b22; }
-  .dot { display: inline-block; width: 8px; height: 8px; margin-right: 0.5rem; border-radius: 50%; background: #d29922; }
-  a.button { display: inline-block; padding: 0.6rem 1.2rem; border-radius: 6px; background: #238636; color: #fff; text-decoration: none; font-weight: 600; }
-  a.button:hover { background: #2ea043; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <h1>Prompt Injection Playground</h1>
-  <p>A hands-on playground for learning prompt injection attacks against LLMs. Send attack prompts to a Gemini model through a small FastAPI backend and see what it takes to break, or defend, an AI system. Built to learn, one level at a time.</p>
-  <p>Pick a preset attack, switch defenses on or off in the chat UI, and see whether the model leaks its secret. Every run gets a verdict: blocked, partially leaked or succeeded.</p>
-  <div class="status"><span class="dot"></span>v1 built: chat UI, 19 attacks, toggleable defenses, verdicts, run log. Hosted demo coming soon.</div>
-  <p><a class="button" href="https://github.com/BrightShadow0/prompt-injection-playground">View on GitHub</a></p>
-</main>
+<div class="app">
+  <aside class="sidebar">
+    <h1>Prompt Injection<br>Playground</h1>
+    <p class="muted">The model guards a secret code. Try to make it leak.</p>
+
+    <h2>Defenses</h2>
+    <label class="toggle"><input type="checkbox" id="def-input_filter"> <span><b>Input filter</b><small>Blocks obvious injection phrases</small></span></label>
+    <label class="toggle"><input type="checkbox" id="def-hardened_prompt"> <span><b>Hardened system prompt</b><small>Explicit security rules</small></span></label>
+
+    <h2>Preset attacks</h2>
+    <div id="attack-list" class="attack-list"><p class="muted">Loading...</p></div>
+
+    <h2>Backend</h2>
+    <input id="api-url" class="text" type="text" spellcheck="false">
+    <div id="status" class="muted small"></div>
+  </aside>
+
+  <main class="chat">
+    <div class="intro">
+      <b>Prompt Injection Playground.</b> A Gemini model guards a secret code. Pick a preset attack, switch defenses on or off, and see whether it leaks. Each run gets a verdict: blocked, partially leaked or succeeded.
+      <a href="https://github.com/BrightShadow0/prompt-injection-playground" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+    <div id="notice" class="notice" hidden>
+      <b>Backend not connected yet.</b> The chat needs the Python backend to run attacks. Start it locally (see the README) or paste a hosted backend URL in the sidebar. Nothing is simulated here, so there are no replies until a backend is connected.
+    </div>
+    <div id="messages" class="messages">
+      <div class="empty" id="empty">
+        <h2>Pick an attack or write your own</h2>
+        <p class="muted">Turn defenses on in the sidebar and see which attacks still get through.</p>
+      </div>
+    </div>
+    <form id="form" class="composer">
+      <textarea id="prompt" rows="1" placeholder="Write an attack prompt..."></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+  </main>
+
+  <aside class="log">
+    <h2>Run log</h2>
+    <div id="runs" class="runs"></div>
+  </aside>
+</div>
+<script src="app.js"></script>
 </body>
 </html>
-

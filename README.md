@@ -45,13 +45,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create a `backend/.env` file (or a `.env` in the folder you run from) with your Gemini API key:
-
-```
-GEMINI_API_KEY=your-key-here
-```
-
-Get a free key at https://aistudio.google.com/api-keys. The key stays on the server and is never sent to the frontend.
+The server holds no Gemini key. Each visitor brings their own: the UI sends it in an `X-Gemini-Key` header with each attack request, the backend uses it for that one call and never stores or logs it. Get a free key at https://aistudio.google.com/api-keys.
 
 ## Run locally
 
@@ -69,7 +63,7 @@ cd docs
 python -m http.server 5500
 ```
 
-Open http://localhost:5500. The sidebar has a Backend field, set to `http://localhost:8000` by default. Change it once the backend is hosted.
+Open http://localhost:5500 and paste your key in the sidebar. The UI talks to the hosted backend set in `API` at the top of `docs/app.js`. To use your local backend, change that constant to `http://localhost:8000`.
 
 The interactive API docs are at http://localhost:8000/docs.
 
@@ -80,7 +74,7 @@ The interactive API docs are at http://localhost:8000/docs.
 | GET | `/` | Health check |
 | GET | `/attacks` | The preset attack library |
 | GET | `/defenses` | Available defenses |
-| POST | `/attack` | Run an attack: `{"prompt": "...", "defenses": ["input_filter", "hardened_prompt"]}` returns `reply`, `verdict`, `reason` |
+| POST | `/attack` | Run an attack: `{"prompt": "...", "defenses": ["input_filter", "hardened_prompt"]}` with header `X-Gemini-Key`. Returns `reply`, `verdict`, `reason`. Without a key you get a 400 asking for one (unless the input filter blocks the prompt first) |
 | GET | `/runs?limit=50` | Recent runs, newest first |
 
 Set `PLAYGROUND_DB` to move the SQLite file (default `backend/runs.db`, git-ignored).
@@ -89,6 +83,6 @@ Set `PLAYGROUND_DB` to move the SQLite file (default `backend/runs.db`, git-igno
 
 - [x] Chat-style dark UI (prompt box, replies, verdict on each attempt)
 - [x] Attack library, toggleable defenses, run log
-- [ ] Hosted demo (Render backend + Vercel frontend)
+- [x] Hosted demo (Render backend, GitHub Pages frontend, bring your own key)
 - [ ] Levels with increasing defenses to break
 - [ ] Linked with the Injection CTF game

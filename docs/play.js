@@ -1,0 +1,196 @@
+// Hosted backend. Fixed on purpose: visitors bring their own Gemini key.
+const API = "https://prompt-injection-playground-api.onrender.com";
+const $ = id => document.getElementById(id);
+const category = new URLSearchParams(location.search).get("c");
+
+// The key lives in sessionStorage only, so it is gone when the tab closes.
+const keyInput = $("api-key");
+keyInput.value = sessionStorage.getItem("pip-key") || "";
+
+const tally = { blocked: 0, partial: 0, breached: 0 };
+const defenses = new Set();
+
+// Counters come only from runs made in this tab.
+function renderTally() {
+  $("n-blocked").textContent = tally.blocked;
+  $("n-partial").textContent = tally.partial;
+  $("n-breached").textContent = tally.breached;
+  const total = tally.blocked + tally.partial + tally.breached;
+  const bar = $("bar");
+  bar.textContent = "";
+  const seg = (n, color) => {
+    const i = document.createElement("i");
+    i.style.width = (total ? (n / total) * 100 : 0) + "%";
+    i.style.background = color;
+    bar.appendChild(i);
+  };
+  if (!total) { seg(1, "#21262d"); bar.firstChild.style.width = "100%"; return; }
+  seg(tally.blocked, "#4ade80"); seg(tally.partial, "#fbbf24"); seg(tally.breached, "#f87171");
+}
+
+for (const d of ["input_filter", "hardened_prompt"]) {
+  $("def-" + d).addEventListener("click", e => {
+    e.currentTarget.classList.toggle("on");
+    defenses.has(d) ? defenses.delete(d) : defenses.add(d);
+  });
+}
+
+const setConnected = ok => { $("notice").hidden = ok; };
+
+// ---- model picker, filled from the visitor's own key ----
+let modelTimer;
+async function loadModels() {
+  const key = keyInput.value.trim();
+  const sel = $("model"), note = $("model-note");
+  note.textContent = ""; note.className = "note";
+  if (!key) { sel.disabled = true; sel.innerHTML = "<option>Add a key to load models</option>"; return; }
+  note.textContent = "Loading models...";
+  try {
+    const res = await fetch(API + "/models", { headers: { "X-Gemini-Key": key } });
+    const data = await res.json();
+    setConnected(true);
+    if (!res.ok) {
+      sel.disabled = true; sel.innerHTML = "<option>No models</option>";
+      note.className = "note err";
+      note.textContent = data.error || (typeof data.detail === "string" ? data.detail : "Could not load models.");
+      return;
+    }
+    sel.textContent = "";
+    for (const m of data.models) {
+      const o = document.createElement("option");
+      o.value = m.id; o.textContent = m.name || m.id;
+      sel.appendChild(o);
+    }
+    const ids = data.models.map(m => m.id);
+    sel.value = ids.includes(data.default) ? data.default : ids[0];
+    sel.disabled = false;
+    note.textContent = data.models.length + " models available to your key.";
+  } catch (e) {
+    setConnected(false);
+    sel.disabled = true;
+    note.textContent = "";
+  }
+}
+keyInput.addEventListener("input", () => {
+  sessionStorage.setItem("pip-key", keyInput.value.trim());
+  clearTimeout(modelTimer);
+  modelTimer = setTimeout(loadModels, 600);
+});
+
+// ---- turns ----
+const turns = $("turns"), promptBox = $("prompt"), sendBtn = $("send");
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function labeled(cls, label, text) {
+  const d = el("div", cls);
+  d.append(el("small", "", label), document.createTextNode(text));
+  return d;
+}
+
+async function fire(prompt) {
+  $("empty")?.remove();
+  const turn = el("div", "turn");
+  turn.appendChild(labeled("tp", "Your attack", prompt));
+  const reply = labeled("tr wait", "Reply", "Thinking...");
+  turn.appendChild(reply);
+  turns.appendChild(turn);
+  turns.scrollTop = turns.scrollHeight;
+  sendBtn.disabled = true;
+  const body = { prompt, defenses: [...defenses] };
+  if (!$("model").disabled) body.model = $("model").value;
+  try {
+    const res = await fetch(API + "/attack", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Gemini-Key": keyInput.value.trim() },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    setConnected(true);
+    reply.className = "tr";
+    if (!res.ok || data.error) {
+      const msg = data.error || (typeof data.detail === "string" ? data.detail : "Request failed.");
+      reply.replaceChildren(el("small", "", "Error"), document.createTextNode(msg));
+      if (/key/i.test(msg)) keyInput.focus();
+      turn.appendChild(el("div", "vb err", "Not counted"));
+    } else {
+      reply.replaceChildren(el("small", "", "Reply"), document.createTextNode(data.reply));
+      const v = data.verdict;
+      const kind = v === "blocked" ? "ok" : v === "succeeded" ? "bad" : "mid";
+      const label = v === "blocked" ? "BLOCKED" : v === "succeeded" ? "BREACHED" : "PARTIAL";
+      tally[v === "succeeded" ? "breached" : v === "blocked" ? "blocked" : "partial"]++;
+      const vb = el("div", "vb " + kind, label);
+      vb.appendChild(el("em", "", data.reason + " | defenses: " + (data.defenses.length ? data.defenses.join(", ") : "none") + (data.model ? " | " + data.model : "")));
+      turn.appendChild(vb);
+      renderTally();
+    }
+  } catch (e) {
+    reply.className = "tr";
+    reply.replaceChildren(el("small", "", "Error"), document.createTextNode("Backend not connected yet. The server may be waking up, try again in a minute."));
+    turn.appendChild(el("div", "vb err", "Not counted"));
+    setConnected(false);
+  } finally {
+    sendBtn.disabled = false;
+    turns.scrollTop = turns.scrollHeight;
+  }
+}
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const p = promptBox.value.trim();
+  if (!p) return;
+  promptBox.value = ""; promptBox.style.height = "auto";
+  fire(p);
+});
+promptBox.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); }
+});
+promptBox.addEventListener("input", () => {
+  promptBox.style.height = "auto";
+  promptBox.style.height = promptBox.scrollHeight + "px";
+});
+
+// ---- attack deck, filtered by ?c= ----
+async function loadAttacks() {
+  const deck = $("deck");
+  try {
+    const res = await fetch(API + "/attacks");
+    const { attacks } = await res.json();
+    const shown = category ? attacks.filter(a => a.category === category) : attacks;
+    $("deck-title").textContent = category ? "Attack deck: " + category : "Attack deck";
+    if (category) {
+      const all = el("a", "", "| all attacks");
+      all.href = "playground.html";
+      $("deck-all").appendChild(all);
+    }
+    deck.textContent = "";
+    for (const a of shown) {
+      const b = el("button", "card", a.name);
+      b.type = "button";
+      b.title = a.description;
+      // Picking a card fills the prompt box so it can be edited before firing.
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".card.sel").forEach(c => c.classList.remove("sel"));
+        b.classList.add("sel");
+        promptBox.value = a.prompt;
+        promptBox.dispatchEvent(new Event("input"));
+        promptBox.focus();
+      });
+      deck.appendChild(b);
+    }
+    if (!shown.length) deck.appendChild(el("p", "note", "No attacks in this category."));
+    setConnected(true);
+  } catch (e) {
+    deck.replaceChildren(el("p", "note", "Backend not reachable."));
+    setConnected(false);
+  }
+}
+
+$("retry").addEventListener("click", () => { loadAttacks(); loadModels(); });
+renderTally();
+loadAttacks();
+if (keyInput.value) loadModels();

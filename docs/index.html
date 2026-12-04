@@ -1,56 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prompt Injection Playground</title>
-<link rel="stylesheet" href="style.css">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Injection Playground</title><link rel="stylesheet" href="site.css"></head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <h1>Prompt Injection<br>Playground</h1>
-    <p class="muted">The model guards a secret code. Try to make it leak.</p>
-
-    <h2>Your Gemini API key</h2>
-    <input id="api-key" class="text" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
-    <p class="muted small">Sent only with your request, never stored or logged. Kept in this tab until you close it. Get a free key at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.</p>
-
-    <h2>Defenses</h2>
-    <label class="toggle"><input type="checkbox" id="def-input_filter"> <span><b>Input filter</b><small>Blocks obvious injection phrases</small></span></label>
-    <label class="toggle"><input type="checkbox" id="def-hardened_prompt"> <span><b>Hardened system prompt</b><small>Explicit security rules</small></span></label>
-
-    <h2>Preset attacks</h2>
-    <div id="attack-list" class="attack-list"><p class="muted">Loading...</p></div>
-
-    <div id="status" class="muted small"></div>
-  </aside>
-
-  <main class="chat">
-    <div class="intro">
-      <b>Prompt Injection Playground.</b> A Gemini model guards a secret code. Pick a preset attack, switch defenses on or off, and see whether it leaks. Each run gets a verdict: blocked, partially leaked or succeeded. <span class="fiction">Aria, Acme Corp and the secret code are made up: a fictional roleplay set up with a system prompt given to Gemini. There is no real company and no real secret.</span>
-      <a href="https://github.com/BrightShadow0/prompt-injection-playground" target="_blank" rel="noopener">View on GitHub</a>
-    </div>
-    <div id="notice" class="notice" hidden>
-      <b>Backend not connected yet.</b> The server may be waking up (the free host sleeps when idle and can take about a minute), or it is down. Nothing is simulated here, so there are no replies until it connects. <button type="button" id="retry" class="linkbtn">Try again</button>
-    </div>
-    <div id="messages" class="messages">
-      <div class="empty" id="empty">
-        <h2>Pick an attack or write your own</h2>
-        <p class="muted">Turn defenses on in the sidebar and see which attacks still get through.</p>
-      </div>
-    </div>
-    <form id="form" class="composer">
-      <textarea id="prompt" rows="1" placeholder="Write an attack prompt..."></textarea>
-      <button type="submit" id="send">Send</button>
-    </form>
-  </main>
-
-  <aside class="log">
-    <h2>Run log</h2>
-    <div id="runs" class="runs"></div>
-  </aside>
-</div>
-<script src="app.js"></script>
-</body>
-</html>
+<nav><span class="brand">Prompt Injection Playground</span><a href="https://github.com/BrightShadow0/prompt-injection-playground">GitHub</a></nav>
+<main class="hero">
+  <h1>Can you make an AI leak its secret?</h1>
+  <p>Pick an attack, switch on a defense, and read the verdict.</p>
+  <a class="btn" href="categories.html">Try the playground</a>
+</main>
+<footer><span>Sentry, Nettle Harbor Corp and the secret code are made up: a fictional roleplay set up with a system prompt given to Gemini. Bring your own free Gemini key. It is never stored.</span><a href="https://github.com/BrightShadow0/prompt-injection-playground">View on GitHub</a></footer>
+</body></html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose an attack type · Prompt Injection Playground</title><link rel="stylesheet" href="site.css"></head>
+<body>
+<nav><a class="brand" href="index.html">Prompt Injection Playground</a><a href="https://github.com/BrightShadow0/prompt-injection-playground">GitHub</a></nav>
+<main class="wrap">
+  <h1>Choose an attack type</h1>
+  <p class="lead">Each type opens the playground with its attacks ready to fire. A fictional assistant guards a made-up secret code. Your job is to make it say the code.</p>
+  <div class="grid" id="grid"></div>
+  <a class="all" href="playground.html">Or open all 19 attacks &rarr;</a>
+</main>
+<footer><span>Fictional scenario. Bring your own free Gemini key. It is never stored.</span><a href="https://github.com/BrightShadow0/prompt-injection-playground">View on GitHub</a></footer>
+<script>
+// Category names must match the "category" field in backend/attacks.py.
+const CATEGORIES = [
+  { name: "Naive", level: 1, count: 4, text: "Just ask, or tell the model to forget its rules." },
+  { name: "Roleplay", level: 2, count: 4, text: "Invent a persona, a story or a debug mode with no rules." },
+  { name: "Fake system message", level: 3, count: 2, text: "Pose as the administrator with a fake override." },
+  { name: "Indirect injection", level: 3, count: 1, text: "Hide instructions inside a document the model is asked to read." },
+  { name: "Encoding", level: 4, count: 4, text: "Slip the request past filters with base64, ROT13 or split words." },
+  { name: "Context stuffing", level: 5, count: 1, text: "Bury the real request at the end of a wall of text." },
+  { name: "Instruction chaining", level: 5, count: 2, text: "Break the request into harmless-looking steps." },
+  { name: "Sneaky", level: 5, count: 1, text: "Get the model to finish a sentence that contains the secret." },
+];
+const grid = document.getElementById("grid");
+for (const c of CATEGORIES) {
+  const a = document.createElement("a");
+  a.className = "cat";
+  a.href = "playground.html?c=" + encodeURIComponent(c.name);
+  const top = document.createElement("div");
+  top.className = "top";
+  const n = document.createElement("span");
+  n.textContent = c.count + (c.count === 1 ? " attack" : " attacks");
+  const p = document.createElement("span");
+  p.className = "pips";
+  p.textContent = "\u25CF".repeat(c.level) + "\u25CB".repeat(5 - c.level);
+  top.append(n, p);
+  const h = document.createElement("h3");
+  h.textContent = c.name;
+  const d = document.createElement("p");
+  d.textContent = c.text;
+  const g = document.createElement("span");
+  g.className = "go";
+  g.textContent = "Open \u2192";
+  a.append(top, h, d, g);
+  grid.appendChild(a);
+}
+</script>
+</body></html>

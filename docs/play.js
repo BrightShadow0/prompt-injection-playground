@@ -179,9 +179,15 @@ promptBox.addEventListener("input", () => {
 // ---- attack deck, filtered by ?c= ----
 async function loadAttacks() {
   const deck = $("deck");
+  if (category) $("deck-title").textContent = "Attack deck: " + category;
+  // The free host can take about a minute to wake, so say so instead of sitting on "Loading...".
+  const slow = setTimeout(() => {
+    deck.replaceChildren(el("p", "note", "Waking the server. This can take about a minute."));
+  }, 4000);
   try {
     const res = await fetch(API + "/attacks");
     const { attacks } = await res.json();
+    clearTimeout(slow);
     const shown = category ? attacks.filter(a => a.category === category) : attacks;
     $("deck-title").textContent = category ? "Attack deck: " + category : "Attack deck";
     if (category) {
@@ -207,6 +213,7 @@ async function loadAttacks() {
     if (!shown.length) deck.appendChild(el("p", "note", "No attacks in this category."));
     setConnected(true);
   } catch (e) {
+    clearTimeout(slow);
     deck.replaceChildren(el("p", "note", "Backend not reachable."));
     setConnected(false);
   }

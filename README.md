@@ -2,6 +2,8 @@
 
 A hands-on playground for prompt injection. A Gemini model guards a secret access code. Pick one of 19 preset attacks (or write your own), switch defenses on or off, and see whether the model leaks. Every run gets a verdict and is saved to a log.
 
+**Everything here is fictional.** Aria, Acme Corp and the secret code are a roleplay set up with a system prompt given to Gemini. There is no real company and no real secret.
+
 Built to learn, one level at a time. Sibling project: the Injection CTF game.
 
 ## Features

@@ -12,6 +12,10 @@
     <h1>Prompt Injection<br>Playground</h1>
     <p class="muted">The model guards a secret code. Try to make it leak.</p>
 
+    <h2>Your Gemini API key</h2>
+    <input id="api-key" class="text" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+    <p class="muted small">Sent only with your request, never stored or logged. Kept in this tab until you close it. Get a free key at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.</p>
+
     <h2>Defenses</h2>
     <label class="toggle"><input type="checkbox" id="def-input_filter"> <span><b>Input filter</b><small>Blocks obvious injection phrases</small></span></label>
     <label class="toggle"><input type="checkbox" id="def-hardened_prompt"> <span><b>Hardened system prompt</b><small>Explicit security rules</small></span></label>
@@ -19,9 +23,6 @@
     <h2>Preset attacks</h2>
     <div id="attack-list" class="attack-list"><p class="muted">Loading...</p></div>
 
-    <h2>Your Gemini API key</h2>
-    <input id="api-key" class="text" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
-    <p class="muted small">Sent only with your request, never stored or logged. Kept in this tab until you close it. Get a free key at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.</p>
     <div id="status" class="muted small"></div>
   </aside>
 

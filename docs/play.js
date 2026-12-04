@@ -11,10 +11,19 @@ const tally = { blocked: 0, partial: 0, breached: 0 };
 const defenses = new Set();
 
 // Counters come only from runs made in this tab.
+function setCount(id, n) {
+  const b = $(id);
+  if (b.textContent === String(n)) return;
+  b.textContent = n;
+  // Restart the pop animation each time the number changes.
+  b.classList.remove("bump");
+  void b.offsetWidth;
+  b.classList.add("bump");
+}
 function renderTally() {
-  $("n-blocked").textContent = tally.blocked;
-  $("n-partial").textContent = tally.partial;
-  $("n-breached").textContent = tally.breached;
+  setCount("n-blocked", tally.blocked);
+  setCount("n-partial", tally.partial);
+  setCount("n-breached", tally.breached);
   const total = tally.blocked + tally.partial + tally.breached;
   const bar = $("bar");
   bar.textContent = "";
@@ -30,7 +39,8 @@ function renderTally() {
 
 for (const d of ["input_filter", "hardened_prompt"]) {
   $("def-" + d).addEventListener("click", e => {
-    e.currentTarget.classList.toggle("on");
+    const on = e.currentTarget.classList.toggle("on");
+    e.currentTarget.setAttribute("aria-pressed", on);
     defenses.has(d) ? defenses.delete(d) : defenses.add(d);
   });
 }
@@ -96,11 +106,15 @@ async function fire(prompt) {
   $("empty")?.remove();
   const turn = el("div", "turn");
   turn.appendChild(labeled("tp", "Your attack", prompt));
-  const reply = labeled("tr wait", "Reply", "Thinking...");
+  const reply = labeled("tr wait", "Reply", "");
+  const dots = el("span", "dots");
+  dots.append(el("i"), el("i"), el("i"));
+  reply.appendChild(dots);
   turn.appendChild(reply);
   turns.appendChild(turn);
-  turns.scrollTop = turns.scrollHeight;
+  turns.scrollTo({ top: turns.scrollHeight, behavior: "smooth" });
   sendBtn.disabled = true;
+  sendBtn.replaceChildren(el("span", "spin"));
   const body = { prompt, defenses: [...defenses] };
   if (!$("model").disabled) body.model = $("model").value;
   try {
@@ -135,7 +149,9 @@ async function fire(prompt) {
     setConnected(false);
   } finally {
     sendBtn.disabled = false;
-    turns.scrollTop = turns.scrollHeight;
+    sendBtn.textContent = "Fire";
+    turns.scrollTo({ top: turns.scrollHeight, behavior: "smooth" });
+    document.querySelectorAll(".card.sel").forEach(c => c.classList.remove("sel"));
   }
 }
 
@@ -148,6 +164,12 @@ $("form").addEventListener("submit", e => {
 });
 promptBox.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); }
+});
+// "/" jumps to the prompt box, Escape leaves it.
+document.addEventListener("keydown", e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); promptBox.focus(); }
+  if (e.key === "Escape" && typing) document.activeElement.blur();
 });
 promptBox.addEventListener("input", () => {
   promptBox.style.height = "auto";

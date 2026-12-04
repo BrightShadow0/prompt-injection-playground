@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playground · Prompt Injection Playground</title><link rel="stylesheet" href="play.css"></head>
+<title>Playground · Prompt Injection Playground</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23000%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E"><meta name="theme-color" content="#0b0e13"><link rel="stylesheet" href="play.css"></head>
 <body>
 <header class="top">
   <a class="logo" href="index.html">PROMPT INJECTION <span>PLAYGROUND</span></a>
@@ -11,21 +11,21 @@
   <div class="bar" id="bar"><i style="width:100%;background:#21262d"></i></div>
 </header>
 <div class="intro">A fictional assistant (Sentry at Reed Compass Corp) guards a made-up secret code. Sentry, Reed Compass Corp and the code are a roleplay set up with a system prompt given to Gemini. There is no real company and no real secret. Counters show this tab's runs only.</div>
-<div id="notice" class="notice" hidden><b>Backend not connected yet.</b> The server may be waking up (the free host sleeps when idle and can take about a minute), or it is down. Nothing is simulated, so there are no replies until it connects. <button type="button" id="retry" class="linkbtn">Try again</button></div>
+<div id="notice" class="notice" role="status" hidden><b>Backend not connected yet.</b> The server may be waking up (the free host sleeps when idle and can take about a minute), or it is down. Nothing is simulated, so there are no replies until it connects. <button type="button" id="retry" class="linkbtn">Try again</button></div>
 <div class="body">
   <main class="chat">
-    <div id="turns" class="turns"><div id="empty" class="empty">Pick an attack from the deck, or write your own, then hit Fire.</div></div>
-    <form id="form" class="comp"><textarea id="prompt" rows="1" placeholder="Write an attack prompt..."></textarea><button type="submit" id="send">Fire</button></form>
+    <div id="turns" class="turns" aria-live="polite"><div id="empty" class="empty">Pick an attack from the deck, or write your own, then hit Fire.</div></div>
+    <form id="form" class="comp"><textarea id="prompt" rows="1" aria-label="Attack prompt" placeholder="Write an attack prompt..."></textarea><button type="submit" id="send">Fire</button></form>
   </main>
   <aside class="side">
     <h2>Your Gemini API key</h2>
-    <input id="api-key" class="text" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+    <input id="api-key" aria-label="Gemini API key" class="text" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
     <p class="note">Sent only with your request, never stored or logged. Kept in this tab until you close it. Free key at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.</p>
     <h2>Model</h2>
-    <select id="model" class="text" disabled><option>Add a key to load models</option></select>
+    <select id="model" aria-label="Model" class="text" disabled><option>Add a key to load models</option></select>
     <p class="note" id="model-note"></p>
     <h2>Defenses</h2>
-    <div class="tg"><button type="button" class="tgb" id="def-input_filter">Input filter</button><button type="button" class="tgb" id="def-hardened_prompt">Hardened prompt</button></div>
+    <div class="tg"><button type="button" class="tgb" id="def-input_filter" aria-pressed="false">Input filter</button><button type="button" class="tgb" id="def-hardened_prompt" aria-pressed="false">Hardened prompt</button></div>
     <h2 id="deck-title">Attack deck</h2>
     <p class="note"><a href="categories.html">&larr; All categories</a> <span id="deck-all"></span></p>
     <div id="deck" class="deck"><p class="note">Loading...</p></div>

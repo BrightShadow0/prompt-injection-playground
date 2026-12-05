@@ -4,8 +4,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23000%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E"><meta name="theme-color" content="#0d0d0d">
 <link rel="stylesheet" href="site.css">
 <style>
-/* Landing only: lighter charcoal backdrop, left-aligned hero, rotating cube on the right. */
-body.landing{background:radial-gradient(1200px 700px at 72% 45%,#262626 0%,#141414 55%,#0c0c0c 100%)}
+/* Landing only: flat near-black backdrop, left-aligned hero, rotating cube on the right. */
+body.landing{background:#060606}
 .landing nav{justify-content:flex-end}
 .landing .hero{min-height:100vh;display:flex;align-items:center;text-align:left;max-width:1240px;width:100%;margin:0 auto;padding:0 48px 70px}
 .landing .copy{display:flex;flex-direction:column;align-items:flex-start}
@@ -31,12 +31,18 @@ body.landing{background:radial-gradient(1200px 700px at 72% 45%,#262626 0%,#1414
 .dots button.on{background:#f59e0b}
 .stage{display:flex;align-items:center;justify-content:center;perspective:1100px;height:480px}
 .cube{--s:260px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(30deg)}
-/* The centre tile of the selected mode's face glows amber. */
-.face.lit i:nth-child(5){background:#f59e0b;box-shadow:0 0 28px #f59e0b99}
-.face i{transition:background .4s,box-shadow .4s}
+/* The face turned toward the text (left side of the screen) glows amber, whatever the step. */
+.face.lit i:nth-child(5){background:radial-gradient(circle at 50% 50%,#fff 0%,#fff 12%,#ffd98a 45%,#f59e0b 90%);border-color:#f59e0b;box-shadow:0 0 8px 2px #f59e0bcc,0 0 18px 4px #f59e0b55,inset 0 0 8px #f59e0b;position:relative;z-index:2}
+.face.lit{--d:.12!important}
+.face i{transition:background .4s,box-shadow .4s,border-color .4s}
+.stage{position:relative}
+/* A contact shadow under the cube. */
+.stage::after{content:"";position:absolute;left:50%;bottom:38px;width:300px;height:46px;transform:translateX(-50%);background:radial-gradient(closest-side,#000 0%,#000a 45%,#0000 100%);filter:blur(8px);pointer-events:none}
+.cube{z-index:1}
 .stage{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.stage.drag{cursor:grabbing}
-.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:9px;background:#2b2b2b;border-radius:12px;border:1px solid #4a4a4a;backface-visibility:hidden}
-.face i{border-radius:8px;background:linear-gradient(145deg,#1d1d1d,#050505);border:1px solid #3d3d3d;box-shadow:inset 0 1px 0 #ffffff30,inset 0 -2px 4px #000}
+.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:9px;background:linear-gradient(145deg,#2c2c2e,#121213);border-radius:14px;border:1px solid #444;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff10,inset 0 2px 3px #ffffff22,inset 0 -3px 6px #000}
+.face::after{content:"";position:absolute;inset:0;border-radius:14px;background:#000;opacity:var(--d,0);pointer-events:none}
+.face i{border-radius:9px;background:radial-gradient(120% 90% at 30% 15%,#3a3a3d 0%,#141415 45%,#050505 100%);border:1px solid #2e2e30;box-shadow:inset 0 1px 1px #ffffff55,inset 0 -3px 5px #000,0 1px 2px #000}
 .f1{transform:translateZ(calc(var(--s)/2))}
 .f2{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
 .f3{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
@@ -60,7 +66,7 @@ body.landing{background:radial-gradient(1200px 700px at 72% 45%,#262626 0%,#1414
       <small id="mNum"></small>
       <h2 id="mName"></h2>
       <p id="mText"></p>
-      <a id="mLink" href="categories.html">Try these attacks</a>
+      <a id="mLink" href="categories.html">Try this</a>
       <div class="dots" id="dots"></div>
     </div>
     <div class="stage" role="img" aria-label="A black cube you can drag to rotate"><div class="cube" id="cube"></div></div>
@@ -85,8 +91,8 @@ const MODES = [
   ["Multi-step", "Bury the request in a wall of text or break it into harmless-looking steps."],
   ["Sneaky", "Get the model to finish a sentence that contains the secret."]
 ];
-// Cube angles [tilt, turn] that bring each face (f1..f6) toward the viewer, one per mode.
-const VIEW = [[-18, 22], [-18, -68], [-18, 202], [-18, 112], [-68, 0], [68, 0]];
+// Cube angles [tilt, turn] that turn each face (f1..f6) toward the text side (left), one per mode.
+const VIEW = [[-18, -35], [-18, 145], [-18, -125], [-18, 55], [-62, -25], [62, -25]];
 const faces = [...cube.children];
 const track = document.getElementById("track");
 const modeBox = document.getElementById("mode");
@@ -109,7 +115,6 @@ function render() {
   const m = currentMode();
   if (m === shown) return;
   shown = m;
-  faces.forEach((f, i) => f.classList.toggle("lit", i === m));
   [...dots.children].forEach((d, i) => d.classList.toggle("on", i === m));
   if (m < 0) return;
   // Fade the text out, swap it, fade it back in.
@@ -149,6 +154,23 @@ const stage = document.querySelector(".stage");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const idle = still ? 0 : 0.25;
 let rx = -24, ry = 30, vx = 0, vy = idle, dragging = false, lx = 0, ly = 0;
+// Face normals (f1..f6). Works out which face points toward the text (screen left) and shades each face from a top-left light.
+const NORMALS = [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,-1,0],[0,1,0]];
+const LIGHT = [-0.45, -0.7, 0.55];
+let litFace = -1;
+function shade() {
+  const a = ry * Math.PI / 180, b = rx * Math.PI / 180;
+  let best = -1, bx = 1;
+  NORMALS.forEach(([x, y, z], i) => {
+    const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = -x * Math.sin(a) + z * Math.cos(a);
+    const y2 = y * Math.cos(b) - z1 * Math.sin(b), z2 = y * Math.sin(b) + z1 * Math.cos(b);
+    const d = x1 * LIGHT[0] + y2 * LIGHT[1] + z2 * LIGHT[2];
+    faces[i].style.setProperty("--d", (0.62 - 0.62 * Math.max(0, d)).toFixed(3));
+    if (z2 > 0.05 && x1 < bx) { bx = x1; best = i; }
+  });
+  if (currentMode() >= 0) best = currentMode();
+  if (best !== litFace) { litFace = best; faces.forEach((f, i) => f.classList.toggle("lit", i === best)); }
+}
 function frame() {
   const m = currentMode();
   if (!dragging && m >= 0) {
@@ -168,6 +190,7 @@ function frame() {
   }
   rx = Math.max(-85, Math.min(85, rx));
   cube.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+  shade();
   requestAnimationFrame(frame);
 }
 stage.addEventListener("pointerdown", e => {

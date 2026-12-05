@@ -41,11 +41,12 @@ body.landing{background:#060606;overflow-x:clip}
 .cube{--s:260px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(30deg)}
 /* The face turned toward the text (left side of the screen) glows amber, whatever the step. */
 .face.lit i:nth-child(5){background:#fff;border-color:#fff4dc;box-shadow:0 0 10px 3px #fff,0 0 26px 8px #ffffffaa,0 0 50px 14px #ffe2b040;position:relative;z-index:2}
-.beam{position:absolute;width:980px;height:560px;pointer-events:none;opacity:0;transition:opacity .9s ease .1s;transform:translate(-100%,-50%);z-index:3;mix-blend-mode:screen;
- background:repeating-conic-gradient(from 258deg at 100% 50%,#fff0 0deg,#ffffff55 .7deg,#fff0 1.5deg,#ffffff26 2.4deg,#fff0 3.3deg,#ffffff44 4.2deg,#fff0 5.4deg),conic-gradient(from 256deg at 100% 50%,#fff0 0deg,#ffffff30 10deg,#ffffff40 14deg,#ffffff30 18deg,#fff0 28deg);
- -webkit-mask-image:linear-gradient(to left,#000 0,#000 8%,#0000 100%),conic-gradient(from 256deg at 100% 50%,#0000 0deg,#000 6deg,#000 22deg,#0000 28deg);-webkit-mask-composite:source-in;mask-image:linear-gradient(to left,#000 0,#000 8%,#0000 100%),conic-gradient(from 256deg at 100% 50%,#0000 0deg,#000 6deg,#000 22deg,#0000 28deg);mask-composite:intersect}
+.beam{position:absolute;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .9s ease .1s;z-index:3;mix-blend-mode:screen}
 .track.settled .beam{opacity:1}
-.beam i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7}
+.beam .cone{position:absolute;right:0;top:-350px;width:900px;height:700px;background:linear-gradient(to left,#ffffff70 0,#ffffff3c 25%,#ffffff18 55%,#ffffff00 95%);filter:blur(18px);clip-path:polygon(100% calc(50% - var(--H) / 2),100% calc(50% + var(--H) / 2),0 88%,0 12%)}
+.beam .ray{filter:blur(9px);position:absolute;right:0;width:900px;transform-origin:100% 50%;background:linear-gradient(to left,#ffffff8c 0,#ffffff30 35%,#fff0 100%);-webkit-mask-image:linear-gradient(to bottom,#0000,#000 40%,#000 60%,#0000);mask-image:linear-gradient(to bottom,#0000,#000 40%,#000 60%,#0000)}
+.beam .haze{display:none;position:absolute;right:-20px;top:-240px;width:520px;height:480px;background:radial-gradient(closest-side at 85% 50%,#ffffff40 0,#ffffff1c 40%,#fff0 100%);filter:blur(10px)}
+.beam i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
 .face.lit{--d:.12!important}
 .face i{transition:background .4s,box-shadow .4s,border-color .4s}
 .stage{position:relative}
@@ -194,12 +195,25 @@ function shade() {
   if (best !== litFace) { litFace = best; faces.forEach((f, i) => f.classList.toggle("lit", i === best)); }
 }
 const beam = document.getElementById("beam");
-for (let k = 0; k < 14; k++) { const d = document.createElement("i"); const t = 0.15 + Math.random() * 0.8, a = (-0.16 + Math.random() * 0.32 * 1); d.style.right = (t * 100) + "%"; d.style.top = (50 + a * t * 100 * 0.9) + "%"; d.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2); beam.appendChild(d); }
+beam.style.setProperty("--H", "90px");
+{ const cone = document.createElement("div"); cone.className = "cone"; beam.appendChild(cone); { const h = document.createElement("div"); h.className = "haze"; beam.appendChild(h); }
+  const N = 9;
+  for (let k = 0; k < N; k++) {
+    const u = (k + 0.5) / N - 0.5, d = document.createElement("div"); d.className = "ray";
+    d.style.height = "calc(var(--H) / " + N + " * 2.2)";
+    d.style.top = "calc(var(--H) * " + u.toFixed(3) + " - var(--H) / " + N + " * 1.1)";
+    d.style.transform = "rotate(" + (-u * 2 * 15 + (Math.random() - 0.5) * 3).toFixed(2) + "deg)";
+    d.style.opacity = (0.1 + Math.random() * 0.22).toFixed(2);
+    beam.appendChild(d);
+  }
+  for (let k = 0; k < 14; k++) { const d = document.createElement("i"); d.style.right = (80 + Math.random() * 700) + "px"; d.style.top = ((Math.random() - 0.5) * 200) + "px"; d.style.opacity = (0.2 + Math.random() * 0.5).toFixed(2); beam.appendChild(d); }
+}
 function placeBeam() {
   const t = document.querySelector(".face.lit i:nth-child(5)");
   if (!t) return;
   const r = t.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-  beam.style.left = (r.left + r.width / 2 - sr.left) + "px";
+  beam.style.setProperty("--H", r.height.toFixed(0) + "px");
+  beam.style.left = (r.left - sr.left + 2) + "px";
   beam.style.top = (r.top + r.height / 2 - sr.top) + "px";
 }
 function frame() {

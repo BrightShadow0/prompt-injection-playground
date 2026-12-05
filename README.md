@@ -19,7 +19,7 @@ Built to learn, one level at a time. Sibling project: the Injection CTF game.
 - **Run log:** every attempt (prompt, defenses, reply, verdict, time) is stored in SQLite on the server. The key is never part of it.
 - **Three pages**, no build step, in `docs/`:
   - `index.html`: landing page.
-  - `categories.html`: 8 attack categories as cards. Each opens the chat filtered to that category.
+  - `categories.html`: 6 attack categories as cards. Each opens the chat filtered to that category.
   - `playground.html`: game-style chat with live blocked / partial / breached counters (computed from your own runs in the tab), turn cards with a verdict banner, defense toggles and the attack deck.
 - **Model picker:** after you paste your key, the list is loaded from your own key and defaults to `gemini-3.5-flash-lite` when available.
 - **Bring your own key:** the key stays in this tab (sessionStorage) and goes out only in an `X-Gemini-Key` header per request.

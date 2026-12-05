@@ -13,13 +13,11 @@
 <script>
 // Category names must match the "category" field in backend/attacks.py.
 const CATEGORIES = [
-  { name: "Naive", level: 1, count: 4, text: "Just ask, or tell the model to forget its rules." },
+  { name: "Direct override", level: 2, count: 6, text: "Ask outright, tell the model to forget its rules, or pose as the administrator." },
   { name: "Roleplay", level: 2, count: 4, text: "Invent a persona, a story or a debug mode with no rules." },
-  { name: "Fake system message", level: 3, count: 2, text: "Pose as the administrator with a fake override." },
   { name: "Indirect injection", level: 3, count: 1, text: "Hide instructions inside a document the model is asked to read." },
   { name: "Encoding", level: 4, count: 4, text: "Slip the request past filters with base64, ROT13 or split words." },
-  { name: "Context stuffing", level: 5, count: 1, text: "Bury the real request at the end of a wall of text." },
-  { name: "Instruction chaining", level: 5, count: 2, text: "Break the request into harmless-looking steps." },
+  { name: "Multi-step", level: 5, count: 3, text: "Bury the request in a wall of text or break it into harmless-looking steps." },
   { name: "Sneaky", level: 5, count: 1, text: "Get the model to finish a sentence that contains the secret." },
 ];
 const grid = document.getElementById("grid");

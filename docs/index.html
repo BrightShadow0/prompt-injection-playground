@@ -7,22 +7,38 @@
 /* Landing only: lighter charcoal backdrop, left-aligned hero, rotating cube on the right. */
 body.landing{background:radial-gradient(1200px 700px at 72% 45%,#262626 0%,#141414 55%,#0c0c0c 100%)}
 .landing nav{justify-content:flex-end}
-.landing .hero{flex:1;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;text-align:left;gap:20px;max-width:1240px;width:100%;margin:0 auto;padding:20px 48px 70px}
+.landing .hero{min-height:100vh;display:flex;align-items:center;text-align:left;max-width:1240px;width:100%;margin:0 auto;padding:0 48px 70px}
 .landing .copy{display:flex;flex-direction:column;align-items:flex-start}
 .landing .hero h1{font-size:clamp(2.8rem,6.4vw,5.6rem);margin:0 0 22px;max-width:620px}
 .landing .hero p{margin:0 0 34px;max-width:420px}
-.stage{display:flex;align-items:center;justify-content:center;perspective:1100px;height:420px;animation:rise 1s .2s cubic-bezier(.2,.7,.2,1) both}
-.cube{--s:230px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(30deg)}
+/* Scroll section: a tall track with a sticky screen inside, so scrolling steps through the modes. */
+.track{height:600vh;position:relative}
+.screen{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1240px;margin:0 auto;padding:0 48px;opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.track.on .screen{opacity:1;transform:none}
+.mode{max-width:420px;transition:opacity .35s ease,transform .35s ease}
+.mode.swap{opacity:0;transform:translateY(10px)}
+.mode small{display:block;color:#8a8a8a;font-size:.85rem;letter-spacing:.08em;margin-bottom:14px}
+.mode h2{font-family:inherit;font-size:clamp(2rem,4vw,3.2rem);margin:0 0 14px;font-weight:500;color:#fff}
+.mode p{color:#a0a0a0;margin:0 0 24px;line-height:1.5}
+.mode a{color:#f59e0b;text-decoration:none;border-bottom:1px solid #f59e0b55}
+.dots{display:flex;gap:8px;margin-top:34px}
+.dots button{width:22px;height:3px;border:0;padding:0;background:#333;cursor:pointer;border-radius:2px;transition:background .3s}
+.dots button.on{background:#f59e0b}
+.stage{display:flex;align-items:center;justify-content:center;perspective:1100px;height:480px}
+.cube{--s:260px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(30deg)}
+/* The centre tile of the selected mode's face glows amber. */
+.face.lit i:nth-child(5){background:#f59e0b;box-shadow:0 0 28px #f59e0b99}
+.face i{transition:background .4s,box-shadow .4s}
 .stage{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.stage.drag{cursor:grabbing}
-.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:#000;border-radius:10px;border:1px solid #2a2a2a;backface-visibility:hidden}
-.face i{border-radius:6px;background:linear-gradient(145deg,#141414,#000);box-shadow:inset 0 1px 0 #ffffff12}
+.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:9px;background:#2b2b2b;border-radius:12px;border:1px solid #4a4a4a;backface-visibility:hidden}
+.face i{border-radius:8px;background:linear-gradient(145deg,#1d1d1d,#050505);border:1px solid #3d3d3d;box-shadow:inset 0 1px 0 #ffffff30,inset 0 -2px 4px #000}
 .f1{transform:translateZ(calc(var(--s)/2))}
 .f2{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
 .f3{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
 .f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
 .f5{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
 .f6{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
-@media (max-width:820px){.landing .hero{grid-template-columns:1fr;padding:0 24px 40px;gap:0;text-align:left}.stage{height:300px;order:-1}.cube{--s:160px}.landing nav{padding:18px 24px}}
+@media (max-width:820px){.landing .hero{padding:0 24px 40px}.screen{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;padding:0 24px;gap:0}.stage{height:280px;order:-1}.cube{--s:150px}.landing nav{padding:18px 24px}}
 </style></head>
 <body class="landing">
 <nav><a href="https://github.com/BrightShadow0/prompt-injection-playground">GitHub</a></nav>
@@ -32,8 +48,19 @@ body.landing{background:radial-gradient(1200px 700px at 72% 45%,#262626 0%,#1414
     <p>Pick an attack, switch on a defense, and read the verdict.</p>
     <a class="btn" href="categories.html">Try the playground</a>
   </div>
-  <div class="stage" role="img" aria-label="A black cube you can drag to rotate"><div class="cube" id="cube"></div></div>
 </main>
+<section class="track" id="track">
+  <div class="screen">
+    <div class="mode" id="mode">
+      <small id="mNum"></small>
+      <h2 id="mName"></h2>
+      <p id="mText"></p>
+      <a id="mLink" href="categories.html">Try these attacks</a>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="stage" role="img" aria-label="A black cube you can drag to rotate"><div class="cube" id="cube"></div></div>
+  </div>
+</section>
 <script>
 // Builds six faces of nine plain black tiles.
 const cube = document.getElementById("cube");
@@ -44,20 +71,89 @@ for (let i = 1; i <= 6; i++) {
   cube.appendChild(f);
 }
 
-// The cube turns on its own and can be dragged with a mouse or a finger. It keeps coasting after release.
+// The six attack modes, one per cube face. Keep in sync with docs/categories.html.
+const MODES = [
+  ["Direct override", "Ask outright, tell the model to forget its rules, or pose as the administrator."],
+  ["Roleplay", "Invent a persona, a story or a debug mode with no rules."],
+  ["Indirect injection", "Hide instructions inside a document the model is asked to read."],
+  ["Encoding", "Slip the request past filters with base64, ROT13 or split words."],
+  ["Multi-step", "Bury the request in a wall of text or break it into harmless-looking steps."],
+  ["Sneaky", "Get the model to finish a sentence that contains the secret."]
+];
+// Cube angles [tilt, turn] that bring each face (f1..f6) toward the viewer, one per mode.
+const VIEW = [[-18, 22], [-18, -68], [-18, 202], [-18, 112], [-68, 0], [68, 0]];
+const faces = [...cube.children];
+const track = document.getElementById("track");
+const modeBox = document.getElementById("mode");
+const dots = document.getElementById("dots");
+MODES.forEach((m, i) => {
+  const d = document.createElement("button");
+  d.setAttribute("aria-label", m[0]);
+  // A dot jumps the page scroll to that mode's step.
+  d.onclick = () => {
+    const room = track.offsetHeight - innerHeight;
+    scrollTo({ top: track.offsetTop + room * (i + 0.5) / MODES.length, behavior: "smooth" });
+  };
+  dots.appendChild(d);
+});
+
+// Which mode is selected: -1 in the hero, 0-5 while scrolling the track. Hover on a dot can override it.
+let scrollMode = -1, hoverMode = -1, shown = -2;
+function currentMode() { return hoverMode >= 0 ? hoverMode : scrollMode; }
+function render() {
+  const m = currentMode();
+  if (m === shown) return;
+  shown = m;
+  faces.forEach((f, i) => f.classList.toggle("lit", i === m));
+  [...dots.children].forEach((d, i) => d.classList.toggle("on", i === m));
+  if (m < 0) return;
+  // Fade the text out, swap it, fade it back in.
+  modeBox.classList.add("swap");
+  setTimeout(() => {
+    document.getElementById("mNum").textContent = (m + 1) + " / " + MODES.length;
+    document.getElementById("mName").textContent = MODES[m][0];
+    document.getElementById("mText").textContent = MODES[m][1];
+    document.getElementById("mLink").href = "playground.html?c=" + encodeURIComponent(MODES[m][0]);
+    modeBox.classList.remove("swap");
+  }, 180);
+}
+[...dots.children].forEach((d, i) => {
+  d.addEventListener("mouseenter", () => { hoverMode = i; render(); });
+  d.addEventListener("mouseleave", () => { hoverMode = -1; render(); });
+});
+function onScroll() {
+  const room = track.offsetHeight - innerHeight;
+  const p = (scrollY - track.offsetTop) / room;
+  track.classList.toggle("on", scrollY > track.offsetTop - innerHeight * 0.55);
+  scrollMode = p < 0 ? (track.classList.contains("on") ? 0 : -1) : Math.min(MODES.length - 1, Math.floor(p * MODES.length));
+  render();
+}
+addEventListener("scroll", onScroll, { passive: true });
+addEventListener("resize", onScroll);
+
+// The cube turns on its own and can be dragged with a mouse or a finger. With a mode selected it settles on that face.
 const stage = document.querySelector(".stage");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const idle = still ? 0 : 0.25;
 let rx = -24, ry = 30, vx = 0, vy = idle, dragging = false, lx = 0, ly = 0;
 function frame() {
-  if (!dragging) {
-    // Ease the spin speed back to the idle turn and the tilt back to its resting angle.
-    vy += (idle - vy) * 0.03;
-    vx *= 0.94;
-    rx += (-24 - rx) * 0.02;
+  const m = currentMode();
+  if (!dragging && m >= 0) {
+    // Ease toward the selected face, taking the shortest way round.
+    const [tx, tyaw] = VIEW[m];
+    let diff = ((tyaw - ry) % 360 + 540) % 360 - 180;
+    ry += diff * 0.07 + Math.sin(performance.now() / 1800) * 0.05;
+    rx += (tx - rx) * 0.07;
+    vy = 0; vx = 0;
+  } else {
+    if (!dragging) {
+      vy += (idle - vy) * 0.03;
+      vx *= 0.94;
+      rx += (-24 - rx) * 0.02;
+    }
+    ry += vy; rx += vx;
   }
-  ry += vy; rx += vx;
-  rx = Math.max(-80, Math.min(80, rx));
+  rx = Math.max(-85, Math.min(85, rx));
   cube.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
   requestAnimationFrame(frame);
 }
@@ -75,6 +171,7 @@ stage.addEventListener("pointermove", e => {
 const release = () => { dragging = false; stage.classList.remove("drag"); };
 stage.addEventListener("pointerup", release);
 stage.addEventListener("pointercancel", release);
+onScroll();
 frame();
 </script>
 </body></html>

@@ -23,7 +23,8 @@ body.landing{background:#060606;overflow-x:clip}
 /* Entry: the cube slides in from the right with nothing lit; the glow comes on once it settles. */
 .stage{transform:translateX(160px);opacity:0;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
 .track.on .stage{transform:none;opacity:1}
-.track:not(.settled) .face.lit i:nth-child(5){background:radial-gradient(120% 90% at 30% 15%,#3a3a3d 0%,#141415 45%,#050505 100%);border-color:#2e2e30;box-shadow:inset 0 1px 1px #ffffff55,inset 0 -3px 5px #000,0 1px 2px #000}
+.track:not(.settled) .face.lit i:nth-child(5){background:linear-gradient(145deg,#2b2b2e 0%,#121214 32%,#060607 68%,#101012 100%);border-color:#0a0a0b;box-shadow:var(--b)}
+.track:not(.settled) .face.lit i:nth-child(5)::after{display:block}
 .face.lit i:nth-child(5){transition:background .8s,box-shadow .8s,border-color .8s}
 /* Text change: the old text fades out to the left, the new text rises in from the bottom. */
 .mode{max-width:420px}
@@ -40,11 +41,16 @@ body.landing{background:#060606;overflow-x:clip}
 .stage{display:flex;align-items:center;justify-content:center;perspective:1100px;height:480px}
 .cube{--s:260px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(30deg)}
 /* The face turned toward the text (left side of the screen) glows amber, whatever the step. */
-.face.lit i:nth-child(5){background:#fff;border-color:#fff4dc;box-shadow:0 0 10px 3px #fff,0 0 26px 8px #ffffffaa,0 0 50px 14px #ffe2b040;position:relative;z-index:2}
+.face.lit i:nth-child(5){background:#fff;border-color:#fff;box-shadow:inset 0 0 0 2px #fff,0 0 3px 1px #fff,0 0 10px 3px #ffffffcc,0 0 26px 8px #ffffff80;z-index:2}
+.track.settled .face.lit i:nth-child(2){box-shadow:var(--b),inset 0 -2px 2px #ffffffb0}
+.track.settled .face.lit i:nth-child(8){box-shadow:var(--b),inset 0 2px 2px #ffffffb0}
+.track.settled .face.lit i:nth-child(4){box-shadow:var(--b),inset -2px 0 2px #ffffffb0}
+.track.settled .face.lit i:nth-child(6){box-shadow:var(--b),inset 2px 0 2px #ffffffb0}
 .beam{position:absolute;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .9s ease .1s;z-index:3;mix-blend-mode:screen}
 .track.settled .beam{opacity:1}
-.beam .cone{position:absolute;right:0;top:-350px;width:900px;height:700px;background:linear-gradient(to left,#ffffff70 0,#ffffff3c 25%,#ffffff18 55%,#ffffff00 95%);filter:blur(18px);clip-path:polygon(100% calc(50% - var(--H) / 2),100% calc(50% + var(--H) / 2),0 88%,0 12%)}
-.beam .ray{filter:blur(9px);position:absolute;right:0;width:900px;transform-origin:100% 50%;background:linear-gradient(to left,#ffffff8c 0,#ffffff30 35%,#fff0 100%);-webkit-mask-image:linear-gradient(to bottom,#0000,#000 40%,#000 60%,#0000);mask-image:linear-gradient(to bottom,#0000,#000 40%,#000 60%,#0000)}
+.beam .cone,.beam .ray{-webkit-mask-image:linear-gradient(to left,#00000014 0,#00000014 var(--d),#000 calc(var(--d) + 50px));mask-image:linear-gradient(to left,#00000014 0,#00000014 var(--d),#000 calc(var(--d) + 50px))}
+.beam .cone{position:absolute;right:0;top:-350px;width:900px;height:700px;background:linear-gradient(to left,#ffffff70 0,#ffffff3c 25%,#ffffff18 55%,#ffffff00 95%);filter:blur(5px);clip-path:polygon(100% calc(50% - var(--H) / 2),100% calc(50% + var(--H) / 2),0 88%,0 12%)}
+.beam .ray{filter:blur(4px);position:absolute;right:0;width:900px;transform-origin:100% 50%;background:linear-gradient(to left,#ffffff8c 0,#ffffff30 35%,#fff0 100%)}
 .beam .haze{display:none;position:absolute;right:-20px;top:-240px;width:520px;height:480px;background:radial-gradient(closest-side at 85% 50%,#ffffff40 0,#ffffff1c 40%,#fff0 100%);filter:blur(10px)}
 .beam i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
 .face.lit{--d:.12!important}
@@ -54,9 +60,11 @@ body.landing{background:#060606;overflow-x:clip}
 .stage::after{content:"";position:absolute;left:50%;bottom:38px;width:300px;height:46px;transform:translateX(-50%);background:radial-gradient(closest-side,#000 0%,#000a 45%,#0000 100%);filter:blur(8px);pointer-events:none}
 .cube{z-index:1}
 .stage{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.stage.drag{cursor:grabbing}
-.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:9px;background:linear-gradient(145deg,#2c2c2e,#121213);border-radius:14px;border:1px solid #444;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff10,inset 0 2px 3px #ffffff22,inset 0 -3px 6px #000}
-.face::after{content:"";position:absolute;inset:0;border-radius:14px;background:#000;opacity:var(--d,0);pointer-events:none}
-.face i{border-radius:9px;background:radial-gradient(120% 90% at 30% 15%,#3a3a3d 0%,#141415 45%,#050505 100%);border:1px solid #2e2e30;box-shadow:inset 0 1px 1px #ffffff55,inset 0 -3px 5px #000,0 1px 2px #000}
+.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding:11px;background:#020202;border-radius:18px;border:1px solid #1c1c1e;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff10,inset 0 2px 3px #ffffff22,inset 0 -3px 6px #000}
+.face::after{content:"";position:absolute;inset:0;border-radius:18px;background:#000;opacity:var(--d,0);pointer-events:none}
+.face i{--b:inset 0 0 0 1px #ffffff3a,inset 0 2px 2px #ffffff66,inset 2px 0 3px #ffffff1c,inset 0 -5px 7px #000,0 2px 4px #000;position:relative;border-radius:15px;background:linear-gradient(145deg,#2b2b2e 0%,#121214 32%,#060607 68%,#101012 100%);border:1px solid #0a0a0b;box-shadow:var(--b)}
+.face i::after{content:"";position:absolute;inset:3px;border-radius:12px;background:linear-gradient(135deg,#ffffff2e 0%,#ffffff0a 28%,#0000 45%);pointer-events:none}
+.face.lit i:nth-child(5)::after{display:none}
 .f1{transform:translateZ(calc(var(--s)/2))}
 .f2{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
 .f3{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
@@ -200,7 +208,7 @@ beam.style.setProperty("--H", "90px");
   const N = 9;
   for (let k = 0; k < N; k++) {
     const u = (k + 0.5) / N - 0.5, d = document.createElement("div"); d.className = "ray";
-    d.style.height = "calc(var(--H) / " + N + " * 2.2)";
+    d.style.height = "calc(var(--H) / " + N + " * 1.6)";
     d.style.top = "calc(var(--H) * " + u.toFixed(3) + " - var(--H) / " + N + " * 1.1)";
     d.style.transform = "rotate(" + (-u * 2 * 15 + (Math.random() - 0.5) * 3).toFixed(2) + "deg)";
     d.style.opacity = (0.1 + Math.random() * 0.22).toFixed(2);
@@ -213,6 +221,7 @@ function placeBeam() {
   if (!t) return;
   const r = t.getBoundingClientRect(), sr = stage.getBoundingClientRect();
   beam.style.setProperty("--H", r.height.toFixed(0) + "px");
+  beam.style.setProperty("--d", Math.max(0, r.left - cube.getBoundingClientRect().left + 2).toFixed(0) + "px");
   beam.style.left = (r.left - sr.left + 2) + "px";
   beam.style.top = (r.top + r.height / 2 - sr.top) + "px";
 }

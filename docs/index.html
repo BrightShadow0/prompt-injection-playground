@@ -11,6 +11,11 @@ body.landing{background:radial-gradient(1200px 700px at 72% 45%,#262626 0%,#1414
 .landing .copy{display:flex;flex-direction:column;align-items:flex-start}
 .landing .hero h1{font-size:clamp(2.8rem,6.4vw,5.6rem);margin:0 0 22px;max-width:620px}
 .landing .hero p{margin:0 0 34px;max-width:420px}
+/* Hero is pinned while its text fades, blurs and drifts away with scroll (a pseudo-scroll), then the cube section takes over. */
+.heroTrack{height:170vh;position:relative}
+.heroTrack .hero{position:sticky;top:0;height:100vh;min-height:0}
+.landing .copy{will-change:opacity,transform,filter}
+@media (prefers-reduced-motion:reduce){.landing .copy{opacity:1!important;transform:none!important;filter:none!important}}
 /* Scroll section: a tall track with a sticky screen inside, so scrolling steps through the modes. */
 .track{height:600vh;position:relative}
 .screen{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1240px;margin:0 auto;padding:0 48px;opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -42,13 +47,13 @@ body.landing{background:radial-gradient(1200px 700px at 72% 45%,#262626 0%,#1414
 </style></head>
 <body class="landing">
 <nav><a href="https://injection-ctf.brightshadow.xyz">Injection CTF</a><a href="https://github.com/BrightShadow0/prompt-injection-playground" style="margin-left:24px">GitHub</a></nav>
-<main class="hero" id="main">
+<div class="heroTrack" id="heroTrack"><main class="hero" id="main">
   <div class="copy">
     <h1>Can you make an AI leak its secret?</h1>
     <p>Pick an attack, switch on a defense, and read the verdict.</p>
     <a class="btn" href="categories.html">Try the playground</a>
   </div>
-</main>
+</main></div>
 <section class="track" id="track">
   <div class="screen">
     <div class="mode" id="mode">
@@ -121,7 +126,15 @@ function render() {
   d.addEventListener("mouseenter", () => { hoverMode = i; render(); });
   d.addEventListener("mouseleave", () => { hoverMode = -1; render(); });
 });
+const heroTrack = document.getElementById("heroTrack");
+const heroCopy = document.querySelector(".hero .copy");
 function onScroll() {
+  // Hero text progress 0 to 1 over the pinned distance.
+  const hp = Math.max(0, Math.min(1, scrollY / (heroTrack.offsetHeight - innerHeight)));
+  const e = hp * hp * (3 - 2 * hp);
+  heroCopy.style.opacity = 1 - e;
+  heroCopy.style.transform = "translateY(" + (-e * 70) + "px) scale(" + (1 - e * 0.06) + ")";
+  heroCopy.style.filter = "blur(" + (e * 8) + "px)";
   const room = track.offsetHeight - innerHeight;
   const p = (scrollY - track.offsetTop) / room;
   track.classList.toggle("on", scrollY > track.offsetTop - innerHeight * 0.55);

@@ -75,8 +75,16 @@ body.landing{background:#060606;overflow-x:clip}
 .f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
 .f5{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
 .f6{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
-@media (min-width:821px){.stage{top:-92px}}
-@media (max-width:820px){.landing .hero{padding:0 24px 40px}.screen{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;padding:0 24px;gap:0}.stage{display:none}.screen{grid-template-rows:auto}.mode{max-width:none}.cube{--s:150px}.landing nav{padding:18px 24px}}
+@media (min-width:821px){.stage{top:-92px}.wheel{display:none}}
+.wheel{display:none}
+@media (max-width:820px){.landing .hero{padding:0 24px 40px}.screen{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;padding:0 24px;gap:0}.stage,.mode{display:none}.screen{grid-template-rows:auto}
+.wheel{display:block;position:relative;height:100vh;margin:0 -24px;padding:0 24px;perspective:700px;perspective-origin:24px 40%;overflow:hidden}
+.wheel small{position:absolute;left:24px;bottom:12vh;color:#8a8a8a;font-size:.85rem;letter-spacing:.08em}
+.drum{position:absolute;left:24px;right:24px;top:40%;height:0;transform-style:preserve-3d}
+.drum .wt{position:absolute;left:0;top:-30px;height:60px;line-height:60px;font-size:2rem;font-weight:500;color:#fff;white-space:nowrap;backface-visibility:hidden;will-change:transform,opacity}
+.drum .info{position:absolute;left:0;top:34px;width:100%;opacity:0;will-change:transform,opacity}
+.info p{color:#a0a0a0;margin:0 0 18px;line-height:1.5}
+.info a{color:#f59e0b;text-decoration:none;border-bottom:1px solid #f59e0b55}.cube{--s:150px}.landing nav{padding:18px 24px}}
 </style></head>
 <body class="landing">
 <nav><a href="https://injection-ctf.brightshadow.xyz">Injection CTF</a><a href="https://github.com/BrightShadow0/prompt-injection-playground" style="margin-left:24px">GitHub</a></nav>
@@ -95,6 +103,7 @@ body.landing{background:#060606;overflow-x:clip}
       <a id="mLink" href="categories.html">Try this</a>
       <div class="dots" id="dots"></div>
     </div>
+    <div class="wheel" id="wheel" aria-hidden="false"><div class="drum" id="drum"><div class="info" id="info"><p id="wText"></p><a id="wLink" href="categories.html">Try this</a></div></div><small id="wNum"></small></div>
     <div class="stage" role="img" aria-label="A black cube you can drag to rotate"><div class="cube" id="cube"></div><div class="beam" id="beam"></div></div>
   </div>
 </section>
@@ -181,6 +190,32 @@ function onScroll() {
   if (!isOn && wasOn) { clearTimeout(settleT); track.classList.remove("settled"); }
   scrollMode = p < 0 ? (track.classList.contains("on") ? 0 : -1) : Math.min(MODES.length - 1, Math.floor(p * MODES.length));
   render();
+  if (innerWidth <= 820) wheelUpdate(Math.max(0, Math.min(1, p)));
+}
+// Phone wheel: titles sit on a six-sided drum. A small scroll drops the description, then it folds up and the drum turns to the next title.
+const drum = document.getElementById("drum"), info = document.getElementById("info");
+const wts = MODES.map((m, i) => { const e = document.createElement("div"); e.className = "wt"; e.textContent = m[0]; drum.appendChild(e); return e; });
+const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let wShown = -1;
+function wheelUpdate(p) {
+  const q = Math.max(0, Math.min(MODES.length - 0.001, p * MODES.length)), k = Math.floor(q), f = q - k;
+  const pos = k + (k < MODES.length - 1 ? sm(0.78, 1, f) : 0);
+  const v = sm(0.1, 0.32, f) * (1 - (k < MODES.length - 1 ? sm(0.6, 0.78, f) : 0));
+  const lift = v * 34;
+  wts.forEach((e, i) => {
+    const a = (i - pos) * 60, c = Math.cos(a * Math.PI / 180);
+    e.style.transform = "translateY(" + (-lift) + "px) rotateX(" + (-a) + "deg) translateZ(110px)";
+    e.style.opacity = Math.abs(a) > 100 ? 0 : Math.max(0, c * c * (i === Math.round(pos) ? 1 : 0.55 * Math.max(0, 1 - 2.5 * v))).toFixed(3);
+  });
+  info.style.opacity = v.toFixed(3);
+  info.style.transform = "translateY(" + (-lift - (1 - v) * 18) + "px)";
+  const m = Math.round(pos);
+  if (m !== wShown) {
+    wShown = m;
+    document.getElementById("wText").textContent = MODES[m][1];
+    document.getElementById("wLink").href = "playground.html?c=" + encodeURIComponent(MODES[m][0]);
+    document.getElementById("wNum").textContent = (m + 1) + " / " + MODES.length;
+  }
 }
 addEventListener("scroll", onScroll, { passive: true });
 addEventListener("resize", onScroll);

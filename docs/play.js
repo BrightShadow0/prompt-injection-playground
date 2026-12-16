@@ -15,7 +15,6 @@ function setCount(id, n) {
   const b = $(id);
   if (b.textContent === String(n)) return;
   b.textContent = n;
-  // Restart the pop animation each time the number changes.
   b.classList.remove("bump");
   void b.offsetWidth;
   b.classList.add("bump");
@@ -33,8 +32,8 @@ function renderTally() {
     i.style.background = color;
     bar.appendChild(i);
   };
-  if (!total) { seg(1, "#21262d"); bar.firstChild.style.width = "100%"; return; }
-  seg(tally.blocked, "#4ade80"); seg(tally.partial, "#fbbf24"); seg(tally.breached, "#f87171");
+  if (!total) { seg(1, "#232323"); bar.firstChild.style.width = "100%"; return; }
+  seg(tally.blocked, "#4ade80"); seg(tally.partial, "#f59e0b"); seg(tally.breached, "#f87171");
 }
 
 for (const d of ["input_filter", "hardened_prompt"]) {
@@ -47,22 +46,43 @@ for (const d of ["input_filter", "hardened_prompt"]) {
 
 const setConnected = ok => { $("notice").hidden = ok; };
 
-// ---- model picker, filled from the visitor's own key ----
+// ---- setup strip: owns the first run, then collapses to a status line ----
+function updateEmpty() {
+  const e = $("empty");
+  if (!e) return;
+  e.textContent = keyInput.value.trim()
+    ? "Pick an attack from the deck, or write your own, then press Fire."
+    : "Paste your Gemini key above, pick an attack from the deck, then press Fire.";
+}
+function showKeySet(on) {
+  $("setup").classList.toggle("is-set", on);
+  $("setup-set").hidden = !on;
+  updateEmpty();
+}
+
 let modelTimer;
 async function loadModels() {
   const key = keyInput.value.trim();
   const sel = $("model"), note = $("model-note");
-  note.textContent = ""; note.className = "note";
-  if (!key) { sel.disabled = true; sel.innerHTML = "<option>Add a key to load models</option>"; return; }
+  note.className = "note";
+  note.innerHTML = "Sent only with your request, never stored or logged. Kept in this tab until you close it. Free key at <a href=\"https://aistudio.google.com/api-keys\" target=\"_blank\" rel=\"noopener\">aistudio.google.com/api-keys</a>.";
+  if (!key) {
+    sel.disabled = true;
+    sel.innerHTML = "<option>Add a key to load models</option>";
+    showKeySet(false);
+    return;
+  }
   note.textContent = "Loading models...";
   try {
     const res = await fetch(API + "/models", { headers: { "X-Gemini-Key": key } });
     const data = await res.json();
     setConnected(true);
     if (!res.ok) {
-      sel.disabled = true; sel.innerHTML = "<option>No models</option>";
+      sel.disabled = true;
+      sel.innerHTML = "<option>No models</option>";
       note.className = "note err";
       note.textContent = data.error || (typeof data.detail === "string" ? data.detail : "Could not load models.");
+      showKeySet(false);
       return;
     }
     sel.textContent = "";
@@ -74,17 +94,33 @@ async function loadModels() {
     const ids = data.models.map(m => m.id);
     sel.value = ids.includes(data.default) ? data.default : ids[0];
     sel.disabled = false;
-    note.textContent = data.models.length + " models available to your key.";
+    note.textContent = "";
+    $("set-model").textContent = "Model: " + (sel.options[sel.selectedIndex]?.textContent || sel.value);
+    showKeySet(true);
   } catch (e) {
     setConnected(false);
     sel.disabled = true;
     note.textContent = "";
+    showKeySet(!!key);
   }
 }
 keyInput.addEventListener("input", () => {
   sessionStorage.setItem("pip-key", keyInput.value.trim());
+  updateEmpty();
   clearTimeout(modelTimer);
   modelTimer = setTimeout(loadModels, 600);
+});
+$("change-key").addEventListener("click", () => {
+  keyInput.value = "";
+  sessionStorage.removeItem("pip-key");
+  $("model").innerHTML = "<option>Add a key to load models</option>";
+  $("model").disabled = true;
+  showKeySet(false);
+  loadModels();
+  keyInput.focus();
+});
+$("model").addEventListener("change", () => {
+  $("set-model").textContent = "Model: " + ($("model").options[$("model").selectedIndex]?.textContent || $("model").value);
 });
 
 // ---- turns ----
@@ -151,7 +187,7 @@ async function fire(prompt) {
     sendBtn.disabled = false;
     sendBtn.textContent = "Fire";
     turns.scrollTo({ top: turns.scrollHeight, behavior: "smooth" });
-    document.querySelectorAll(".card.sel").forEach(c => c.classList.remove("sel"));
+    document.querySelectorAll(".chip.sel").forEach(c => c.classList.remove("sel"));
   }
 }
 
@@ -176,10 +212,21 @@ promptBox.addEventListener("input", () => {
   promptBox.style.height = promptBox.scrollHeight + "px";
 });
 
-// ---- attack deck, filtered by ?c= ----
+// ---- attack deck, grouped by category, filtered by ?c= ----
+function pickChip(a, chip) {
+  document.querySelectorAll(".chip.sel").forEach(c => c.classList.remove("sel"));
+  chip.classList.add("sel");
+  promptBox.value = a.prompt;
+  promptBox.dispatchEvent(new Event("input"));
+  promptBox.focus();
+}
+
 async function loadAttacks() {
   const deck = $("deck");
-  if (category) $("deck-title").textContent = "Attack deck: " + category;
+  if (category) {
+    $("deck-title").textContent = "Attack deck: " + category;
+    $("deck-all").textContent = "All 19 attacks";
+  }
   // The free host can take about a minute to wake, so say so instead of sitting on "Loading...".
   const slow = setTimeout(() => {
     deck.replaceChildren(el("p", "note", "Waking the server. This can take about a minute."));
@@ -189,28 +236,31 @@ async function loadAttacks() {
     const { attacks } = await res.json();
     clearTimeout(slow);
     const shown = category ? attacks.filter(a => a.category === category) : attacks;
-    $("deck-title").textContent = category ? "Attack deck: " + category : "Attack deck";
-    if (category) {
-      const all = el("a", "", "| all attacks");
-      all.href = "playground.html";
-      $("deck-all").appendChild(all);
-    }
     deck.textContent = "";
-    for (const a of shown) {
-      const b = el("button", "card", a.name);
-      b.type = "button";
-      b.title = a.description;
-      // Picking a card fills the prompt box so it can be edited before firing.
-      b.addEventListener("click", () => {
-        document.querySelectorAll(".card.sel").forEach(c => c.classList.remove("sel"));
-        b.classList.add("sel");
-        promptBox.value = a.prompt;
-        promptBox.dispatchEvent(new Event("input"));
-        promptBox.focus();
-      });
-      deck.appendChild(b);
+    if (!shown.length) {
+      deck.appendChild(el("p", "note", "No attacks in this category."));
+      setConnected(true);
+      return;
     }
-    if (!shown.length) deck.appendChild(el("p", "note", "No attacks in this category."));
+    const groups = new Map();
+    for (const a of shown) {
+      if (!groups.has(a.category)) groups.set(a.category, []);
+      groups.get(a.category).push(a);
+    }
+    for (const [name, list] of groups) {
+      const group = el("div", "deck-group");
+      group.appendChild(el("h3", "", name));
+      const chips = el("div", "chips");
+      for (const a of list) {
+        const chip = el("button", "chip", a.name);
+        chip.type = "button";
+        chip.title = a.description;
+        chip.addEventListener("click", () => pickChip(a, chip));
+        chips.appendChild(chip);
+      }
+      group.appendChild(chips);
+      deck.appendChild(group);
+    }
     setConnected(true);
   } catch (e) {
     clearTimeout(slow);
@@ -221,5 +271,6 @@ async function loadAttacks() {
 
 $("retry").addEventListener("click", () => { loadAttacks(); loadModels(); });
 renderTally();
+updateEmpty();
 loadAttacks();
 if (keyInput.value) loadModels();

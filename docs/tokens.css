@@ -1,0 +1,23 @@
+/* Shared tokens for every page. One place for the palette, the type and the widths. */
+:root{
+  color-scheme:dark;
+  --bg:#000;
+  --panel:#0a0a0a;
+  --panel-2:#0c0c0c;
+  --line:#1f1f1f;
+  --line-2:#232323;
+  --text:#ededed;
+  --muted:#8b8b8b;
+  --faint:#6b6b6b;
+  --accent:#f59e0b;
+  --accent-soft:#f59e0b14;
+  --accent-line:#f59e0b88;
+  --ok:#4ade80;
+  --warn:#f59e0b;
+  --bad:#f87171;
+  --serif:Georgia,"Times New Roman","Iowan Old Style",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius:14px;
+  --maxw:1040px;
+}

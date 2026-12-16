@@ -1,7 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prompt Injection Playground</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23000%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E"><meta name="theme-color" content="#0d0d0d">
+<meta name="description" content="Try prompt injection against a fictional assistant, switch the defenses on and off, and read the verdict. Nineteen attacks, six categories, your own free Gemini key.">
+<link rel="canonical" href="https://playground.brightshadow.xyz/">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prompt Injection Playground">
+<meta property="og:title" content="Prompt Injection Playground">
+<meta property="og:description" content="Try prompt injection against a fictional assistant, switch the defenses on and off, and read the verdict.">
+<meta property="og:url" content="https://playground.brightshadow.xyz/">
+<meta property="og:image" content="https://playground.brightshadow.xyz/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prompt Injection Playground, a black tile with a small amber mark">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
 <style>
 /* Landing only: lighter charcoal backdrop, left-aligned hero, rotating cube on the right. */
@@ -64,6 +78,15 @@ body.landing{background:radial-gradient(1200px 700px at 72% 45%,#262626 0%,#1414
       <div class="dots" id="dots"></div>
     </div>
     <div class="stage" role="img" aria-label="A black cube you can drag to rotate"><div class="cube" id="cube"></div></div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="closing-inner">
+    <h2>Nineteen attacks, six categories, one page to try them</h2>
+    <p>Bring a free Gemini key, pick an attack, then switch a defense on and watch the same attack land differently.</p>
+    <div class="facts"><span><b>19</b>attacks</span><span><b>6</b>categories</span><span>Your key, never stored</span></div>
+    <a class="btn" href="categories.html">Try the playground</a>
   </div>
 </section>
 <script>

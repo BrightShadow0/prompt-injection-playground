@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The playground mark lives here and nowhere else. Swapping this one file changes the favicon, the header mark and the source for the touch icon and the OG image. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Prompt Injection Playground">
+  <rect width="32" height="32" rx="7" fill="#000"/>
+  <circle cx="16" cy="16" r="5" fill="#f59e0b"/>
+</svg>

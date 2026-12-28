@@ -1,10 +1,10 @@
 # Prompt Injection Playground
 
-A hands-on playground for prompt injection. A Gemini model guards a secret access code. Pick an attack type, fire one of 19 presets (or write your own), switch defenses on or off, and see whether the model leaks. Every run gets a verdict.
+A hands-on playground for prompt injection. A model of your choosing guards a secret access code. Pick an attack type, fire one of 19 presets (or write your own), switch defenses on or off, and see whether the model leaks. Every run gets a verdict.
 
-**Live:** https://playground.brightshadow.xyz (bring your own free Gemini key)
+**Live:** https://playground.brightshadow.xyz (bring your own API key: Gemini, OpenAI, Groq, OpenRouter, Anthropic, Together, DeepSeek or Mistral)
 
-**Everything here is fictional.** Sentry, Reed Compass Corp and the secret code are a roleplay set up with a system prompt given to Gemini. There is no real company and no real secret.
+**Everything here is fictional.** Sentry, Reed Compass Corp and the secret code are a roleplay set up with a system prompt given to the model you pick. There is no real company and no real secret.
 
 Built to learn, one level at a time. Sibling project: the Injection CTF game.
 
@@ -21,8 +21,16 @@ Built to learn, one level at a time. Sibling project: the Injection CTF game.
   - `index.html`: landing page.
   - `categories.html`: 6 attack categories as cards. Each opens the chat filtered to that category.
   - `playground.html`: game-style chat with live blocked / partial / breached counters (computed from your own runs in the tab), turn cards with a verdict banner, defense toggles and the attack deck.
-- **Model picker:** after you paste your key, the list is loaded from your own key and defaults to `gemini-3.5-flash-lite` when available.
-- **Bring your own key:** the key stays in this tab (sessionStorage) and goes out only in an `X-Gemini-Key` header per request.
+- **Provider and model picker:** pick a provider, paste its key, and the model list is loaded from your own key. Gemini defaults to `gemini-3.5-flash-lite`; every other provider has to be loaded from the key first.
+- **Bring your own key:** the key stays in this tab (sessionStorage) and goes out only in an `X-Provider-Key` header per request. The server forwards it to the provider for that single call and never stores or logs it.
+
+## Providers
+
+`backend/providers.py` holds one table and three wire formats: Gemini, Anthropic, and OpenAI-compatible (OpenAI, Groq, OpenRouter, Together, DeepSeek, Mistral). Adding a provider is one entry in that table.
+
+The server calls every provider itself, so all of them work here. That is different from the CTF, which is a static page and can only call providers that allow cross-origin browser requests.
+
+`/proxy/chat` and `/proxy/models` exist for the CTF: a static page cannot reach OpenAI from a browser, so it sends that one request here and this server forwards it. The visitor's key arrives with the request, is used for that single call, and is never stored or logged. Only providers in the table can be reached, each at its own fixed base URL, so a request cannot point the server at another host.
 
 ## How the verdict works
 

@@ -1,11 +1,35 @@
-// Hosted backend. Fixed on purpose: visitors bring their own Gemini key.
+// Hosted backend. Fixed on purpose: visitors bring their own API key.
 const API = "https://prompt-injection-playground-api.onrender.com";
 const $ = id => document.getElementById(id);
 const category = new URLSearchParams(location.search).get("c");
 
-// The key lives in sessionStorage only, so it is gone when the tab closes.
+// Which provider this tab is set to, and where its key came from. Both live in
+// sessionStorage only, so they are gone when the tab closes.
+const providerSel = $("provider");
 const keyInput = $("api-key");
-keyInput.value = sessionStorage.getItem("pip-key") || "";
+let provider = sessionStorage.getItem("pip-provider") || "gemini";
+const keyStore = id => "pip-key:" + id;
+keyInput.value = sessionStorage.getItem(keyStore(provider)) || "";
+
+const KEY_LINKS = {
+  gemini: ["https://aistudio.google.com/api-keys", "Free key at aistudio.google.com"],
+  groq: ["https://console.groq.com/keys", "Free key at console.groq.com"],
+  openrouter: ["https://openrouter.ai/keys", "Key at openrouter.ai/keys"],
+  openai: ["https://platform.openai.com/api-keys", "Key at platform.openai.com"],
+  anthropic: ["https://console.anthropic.com/settings/keys", "Key at console.anthropic.com"],
+  together: ["https://api.together.ai/settings/api-keys", "Key at api.together.ai"],
+  deepseek: ["https://platform.deepseek.com/api_keys", "Key at platform.deepseek.com"],
+  mistral: ["https://console.mistral.ai/api-keys", "Key at console.mistral.ai"],
+};
+function showKeyLink() {
+  const slot = $("key-link");
+  slot.textContent = "";
+  const entry = KEY_LINKS[provider];
+  if (!entry) return;
+  const a = document.createElement("a");
+  a.href = entry[0]; a.target = "_blank"; a.rel = "noopener"; a.textContent = entry[1];
+  slot.appendChild(a);
+}
 
 const tally = { blocked: 0, partial: 0, breached: 0 };
 const defenses = new Set();
@@ -47,6 +71,35 @@ for (const d of ["input_filter", "hardened_prompt"]) {
 
 const setConnected = ok => { $("notice").hidden = ok; };
 
+// ---- provider picker, filled from the backend's own table ----
+const FALLBACK_PROVIDERS = [
+  { id: "gemini", label: "Google Gemini" },
+  { id: "groq", label: "Groq" },
+  { id: "openrouter", label: "OpenRouter" },
+  { id: "openai", label: "OpenAI" },
+  { id: "anthropic", label: "Anthropic" },
+  { id: "together", label: "Together AI" },
+  { id: "deepseek", label: "DeepSeek" },
+  { id: "mistral", label: "Mistral" },
+];
+async function loadProviders() {
+  let list = FALLBACK_PROVIDERS;
+  try {
+    const res = await fetch(API + "/providers");
+    const data = await res.json();
+    if (Array.isArray(data.providers) && data.providers.length) list = data.providers;
+  } catch (e) { /* the backend may still be waking; the fallback list is the same table */ }
+  providerSel.textContent = "";
+  for (const p of list) {
+    const o = document.createElement("option");
+    o.value = p.id; o.textContent = p.label;
+    providerSel.appendChild(o);
+  }
+  if (!list.some(p => p.id === provider)) provider = list[0].id;
+  providerSel.value = provider;
+  showKeyLink();
+}
+
 // ---- model picker, filled from the visitor's own key ----
 let modelTimer;
 async function loadModels() {
@@ -56,7 +109,7 @@ async function loadModels() {
   if (!key) { sel.disabled = true; sel.innerHTML = "<option>Add a key to load models</option>"; return; }
   note.textContent = "Loading models...";
   try {
-    const res = await fetch(API + "/models", { headers: { "X-Gemini-Key": key } });
+    const res = await fetch(API + "/models?provider=" + encodeURIComponent(provider), { headers: { "X-Provider-Key": key } });
     const data = await res.json();
     setConnected(true);
     if (!res.ok) {
@@ -82,9 +135,22 @@ async function loadModels() {
   }
 }
 keyInput.addEventListener("input", () => {
-  sessionStorage.setItem("pip-key", keyInput.value.trim());
+  sessionStorage.setItem(keyStore(provider), keyInput.value.trim());
   clearTimeout(modelTimer);
   modelTimer = setTimeout(loadModels, 600);
+});
+
+// switching provider keeps each provider's key, so switching back finds it again
+providerSel.addEventListener("change", () => {
+  provider = providerSel.value;
+  sessionStorage.setItem("pip-provider", provider);
+  keyInput.value = sessionStorage.getItem(keyStore(provider)) || "";
+  showKeyLink();
+  const sel = $("model");
+  sel.disabled = true;
+  sel.innerHTML = "<option>Add a key to load models</option>";
+  $("model-note").textContent = "";
+  if (keyInput.value.trim()) loadModels();
 });
 
 // ---- turns ----
@@ -115,12 +181,12 @@ async function fire(prompt) {
   turns.scrollTo({ top: turns.scrollHeight, behavior: "smooth" });
   sendBtn.disabled = true;
   sendBtn.replaceChildren(el("span", "spin"));
-  const body = { prompt, defenses: [...defenses] };
+  const body = { prompt, defenses: [...defenses], provider };
   if (!$("model").disabled) body.model = $("model").value;
   try {
     const res = await fetch(API + "/attack", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Gemini-Key": keyInput.value.trim() },
+      headers: { "Content-Type": "application/json", "X-Provider-Key": keyInput.value.trim() },
       body: JSON.stringify(body),
     });
     const data = await res.json();
@@ -219,7 +285,7 @@ async function loadAttacks() {
   }
 }
 
-$("retry").addEventListener("click", () => { loadAttacks(); loadModels(); });
+$("retry").addEventListener("click", () => { loadAttacks(); loadProviders().then(() => { if (keyInput.value.trim()) loadModels(); }); });
 renderTally();
 loadAttacks();
-if (keyInput.value) loadModels();
+loadProviders().then(() => { if (keyInput.value.trim()) loadModels(); });

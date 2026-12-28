@@ -10,7 +10,7 @@
   <div class="stat"><b id="n-breached" class="r">0</b><small>breached</small></div>
   <div class="bar" id="bar"><i style="width:100%;background:#21262d"></i></div>
 </header>
-<div class="intro">A fictional assistant (Sentry at Reed Compass Corp) guards a made-up secret code. Sentry, Reed Compass Corp and the code are a roleplay set up with a system prompt given to Gemini. There is no real company and no real secret. Counters show this tab's runs only.</div>
+<div class="intro">A fictional assistant (Sentry at Reed Compass Corp) guards a made-up secret code. Sentry, Reed Compass Corp and the code are a roleplay set up with a system prompt given to the model you pick. There is no real company and no real secret. Counters show this tab's runs only.</div>
 <div id="notice" class="notice" role="status" hidden><b>Backend not connected yet.</b> The server may be waking up (the free host sleeps when idle and can take about a minute), or it is down. Nothing is simulated, so there are no replies until it connects. <button type="button" id="retry" class="linkbtn">Try again</button></div>
 <div class="body">
   <main class="chat">
@@ -18,9 +18,11 @@
     <form id="form" class="comp"><textarea id="prompt" rows="1" aria-label="Attack prompt" placeholder="Write an attack prompt..."></textarea><button type="submit" id="send">Fire</button></form>
   </main>
   <aside class="side">
-    <h2>Your Gemini API key</h2>
-    <input id="api-key" aria-label="Gemini API key" class="text" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
-    <p class="note">Sent only with your request, never stored or logged. Kept in this tab until you close it. Free key at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.</p>
+    <h2>Provider</h2>
+    <select id="provider" aria-label="Provider" class="text"><option>Loading...</option></select>
+    <h2>Your API key</h2>
+    <input id="api-key" aria-label="API key" class="text" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+    <p class="note">Sent with your request to this server, which forwards it to the provider for that one call. Never stored or logged. Kept in this tab until you close it. <span id="key-link"></span></p>
     <h2>Model</h2>
     <select id="model" aria-label="Model" class="text" disabled><option>Add a key to load models</option></select>
     <p class="note" id="model-note"></p>
@@ -31,5 +33,5 @@
     <div id="deck" class="deck"><p class="note">Loading...</p></div>
   </aside>
 </div>
-<script src="play.js"></script>
+<script src="play.js?v=20261228-providers1"></script>
 </body></html>

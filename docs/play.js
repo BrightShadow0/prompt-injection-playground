@@ -82,22 +82,28 @@ const FALLBACK_PROVIDERS = [
   { id: "deepseek", label: "DeepSeek" },
   { id: "mistral", label: "Mistral" },
 ];
-async function loadProviders() {
-  let list = FALLBACK_PROVIDERS;
-  try {
-    const res = await fetch(API + "/providers");
-    const data = await res.json();
-    if (Array.isArray(data.providers) && data.providers.length) list = data.providers;
-  } catch (e) { /* the backend may still be waking; the fallback list is the same table */ }
+function renderProviders(list) {
+  const keep = providerSel.value || provider;
   providerSel.textContent = "";
   for (const p of list) {
     const o = document.createElement("option");
     o.value = p.id; o.textContent = p.label;
     providerSel.appendChild(o);
   }
-  if (!list.some(p => p.id === provider)) provider = list[0].id;
+  provider = list.some(p => p.id === keep) ? keep : list[0].id;
   providerSel.value = provider;
   showKeyLink();
+}
+
+async function loadProviders() {
+  // show the table straight away: the free host sleeps, and the picker should
+  // not sit on "Loading..." while the server wakes
+  renderProviders(FALLBACK_PROVIDERS);
+  try {
+    const res = await fetch(API + "/providers");
+    const data = await res.json();
+    if (Array.isArray(data.providers) && data.providers.length) renderProviders(data.providers);
+  } catch (e) { /* the fallback list is the same table */ }
 }
 
 // ---- model picker, filled from the visitor's own key ----
